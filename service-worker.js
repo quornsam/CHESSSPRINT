@@ -1,4 +1,4 @@
-const CACHE_NAME = "kwik-chess-pwa-v0-227";
+const CACHE_NAME = "kwik-chess-pwa-v0-240";
 const ASSETS = [
   "./manifest.json",
   "./assets/logo-king.png",
@@ -9,7 +9,7 @@ const ASSETS = [
   "./robots.txt",
   "./sitemap.xml"
 ];
-const INDEX_URL = "./index.html?v=0.227";
+const INDEX_URL = "./index.html?v=0.240";
 
 self.addEventListener("install", event => {
   self.skipWaiting();

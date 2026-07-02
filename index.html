@@ -9200,6 +9200,127 @@ body.km-computer-autoplay .message {
   border-color:rgba(246,200,91,.75);
   color:#f6c85b;
 }
+
+/* v0.232: mobile-safe Kingmaker tutorial uses the ordinary instructions modal close path. */
+.kingmaker-tutorial-inline-frame{
+  display:none;
+}
+
+/* v0.240: mobile close uses the working v236 hit area, but visually only shows a small X. */
+.kingmaker-phone-close{
+  display:none;
+}
+
+@media(max-width:900px), (pointer:coarse), (hover:none){
+  .instructions-modal-backdrop.kingmaker-tutorial-mode .instructions-close{
+    display:none !important;
+  }
+
+  .instructions-modal-backdrop.kingmaker-tutorial-mode.show .kingmaker-phone-close{
+    display:block;
+    position:fixed;
+    left:0;
+    right:0;
+    top:0;
+    z-index:2147483647;
+    height:78px;
+    min-height:78px;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    color:transparent;
+    font-size:0;
+    cursor:pointer;
+    pointer-events:auto;
+    touch-action:manipulation;
+    user-select:none;
+    -webkit-user-select:none;
+    -webkit-tap-highlight-color:transparent;
+    box-shadow:none;
+  }
+
+  .instructions-modal-backdrop.kingmaker-tutorial-mode.show .kingmaker-phone-close::before{
+    content:"×";
+    position:absolute;
+    top:max(10px, env(safe-area-inset-top));
+    right:max(10px, env(safe-area-inset-right));
+    display:grid;
+    place-items:center;
+    width:50px;
+    height:50px;
+    border:2px solid rgba(246,200,91,.74);
+    border-radius:999px;
+    background:rgba(5,6,8,.96);
+    color:#f6c85b;
+    font-size:32px;
+    font-weight:1000;
+    line-height:1;
+    box-shadow:0 12px 30px rgba(0,0,0,.58),0 0 0 2px rgba(0,0,0,.34);
+  }
+
+  .instructions-modal-backdrop.kingmaker-tutorial-mode.show .kingmaker-phone-close:active::before{
+    transform:scale(.96);
+  }
+
+  .instructions-modal-backdrop.kingmaker-tutorial-mode .instructions-modal{
+    padding-top:78px;
+  }
+}
+
+.instructions-modal-backdrop.kingmaker-tutorial-mode{
+  z-index:50000;
+}
+.instructions-modal-backdrop.kingmaker-tutorial-mode .instructions-modal{
+  width:min(780px,calc(100vw - 20px));
+  height:min(92svh,900px);
+  max-height:min(92svh,900px);
+  padding:0;
+  overflow:hidden;
+  background:#050608;
+  border-radius:28px;
+  box-shadow:0 28px 90px rgba(0,0,0,.7),0 0 0 1px rgba(246,200,91,.22);
+}
+.instructions-modal-backdrop.kingmaker-tutorial-mode .instructions-modal > :not(.instructions-close):not(.kingmaker-tutorial-inline-frame){
+  display:none !important;
+}
+.instructions-modal-backdrop.kingmaker-tutorial-mode .kingmaker-tutorial-inline-frame{
+  display:block;
+  width:100%;
+  height:100%;
+  border:0;
+  background:#050608;
+}
+.instructions-modal-backdrop.kingmaker-tutorial-mode .instructions-close{
+  z-index:50001;
+  width:52px;
+  height:52px;
+  font-size:30px;
+  background:rgba(5,6,8,.94);
+  color:#fff;
+  pointer-events:auto;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+@media(max-width:520px){
+  .instructions-modal-backdrop.kingmaker-tutorial-mode{
+    padding:4px;
+    align-items:stretch;
+  }
+  .instructions-modal-backdrop.kingmaker-tutorial-mode .instructions-modal{
+    width:calc(100vw - 8px);
+    height:calc(100svh - 8px);
+    max-height:calc(100svh - 8px);
+    border-radius:20px;
+  }
+  .instructions-modal-backdrop.kingmaker-tutorial-mode .instructions-close{
+    right:max(8px, env(safe-area-inset-right));
+    top:max(8px, env(safe-area-inset-top));
+    width:56px;
+    height:56px;
+    font-size:32px;
+  }
+}
+
 body.km-tutorial-open{
   overflow:hidden !important;
 }
@@ -9528,7 +9649,7 @@ body.km-tutorial-open{
 
 <div aria-labelledby="kingmakerTutorialFrameTitle" aria-modal="true" class="kingmaker-tutorial-backdrop" id="kingmakerTutorialModal" role="dialog">
   <div class="kingmaker-tutorial-shell">
-    <button aria-label="Close Kingmaker 2048 tutorial" class="kingmaker-tutorial-parent-close" id="kingmakerTutorialClose" type="button">×</button>
+    <button aria-label="Close Kingmaker tutorial" class="kingmaker-tutorial-real-close" id="kingmakerTutorialRealClose" type="button">Close tutorial</button>
     <iframe class="kingmaker-tutorial-frame" id="kingmakerTutorialFrame" title="Kingmaker 2048 Tutorial" sandbox="allow-scripts"></iframe>
   </div>
 </div>
@@ -9876,6 +9997,17 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
   text-transform:lowercase;
   box-shadow:0 12px 26px rgba(0,0,0,.38),0 0 26px rgba(246,200,91,.32),inset 0 1px 0 rgba(255,255,255,.35);
   cursor:pointer;
+  touch-action:manipulation;
+  overflow:visible;
+}
+.start-demo-button::after{
+  content:"";
+  position:absolute;
+  left:-34px;
+  right:-34px;
+  top:-28px;
+  bottom:-62px;
+  border-radius:32px;
 }
 .start-demo-button:hover{filter:brightness(1.06)}
 .start-demo-button:active{transform:translate(-50%,-50%) scale(.97)}
@@ -10085,6 +10217,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
   .value-grid{width:100%;gap:6px}
   .value-card{min-height:78px}
 }
+
 </style>
 </head>
 <body>
@@ -10819,7 +10952,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <p>Sam Cornwell built this. His daughter Olive helped him vibe code it. As chief tester, Olive did a hella lot of work.</p>
 <p>Sam loves chess, although he's not very good. Manages about 1500 elo on Blitz over on TakeTakeTake — follow him. He's no contender but loves getting a good thrashing by a GM and learning new things.</p>
 <p>KWIK CHESS is designed to help people get used to moving the mouse quickly over a chess board. It can also be really useful to keep your brain sharp.</p>
-<p class="easter-version">Version 0.227</p>
+<p class="easter-version">Version 0.240</p>
 <p class="music-credit">Secret Kingmaker computer-play music: <em>Moonlit Recital</em>, generated by Sam Cornwell.</p>
 </div>
 </div>
@@ -10832,8 +10965,10 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 </div>
 </div>
 <div aria-labelledby="instructionsTitle" aria-modal="true" class="instructions-modal-backdrop" id="instructionsModal" role="dialog">
+<button aria-label="Close Kingmaker tutorial" class="kingmaker-phone-close" id="kingmakerPhoneClose" type="button">Close tutorial</button>
 <div class="instructions-modal">
-<button aria-label="Close" class="instructions-close" id="instructionsClose" type="button">×</button>
+<button aria-label="Close" class="instructions-close" id="instructionsClose" type="button" onclick="event.preventDefault();event.stopPropagation();document.getElementById('instructionsModal')?.classList.remove('show');document.getElementById('instructionsModal')?.classList.remove('kingmaker-tutorial-mode');document.body.classList.remove('km-tutorial-open');var f=document.getElementById('kingmakerTutorialInlineFrame');if(f)f.srcdoc='';var g=document.getElementById('kingmakerTutorialFrame');if(g)g.srcdoc='';var m=document.getElementById('kingmakerTutorialModal');if(m)m.classList.remove('show');return false;" ontouchend="event.preventDefault();event.stopPropagation();document.getElementById('instructionsModal')?.classList.remove('show');document.getElementById('instructionsModal')?.classList.remove('kingmaker-tutorial-mode');document.body.classList.remove('km-tutorial-open');var f=document.getElementById('kingmakerTutorialInlineFrame');if(f)f.srcdoc='';var g=document.getElementById('kingmakerTutorialFrame');if(g)g.srcdoc='';var m=document.getElementById('kingmakerTutorialModal');if(m)m.classList.remove('show');return false;" onpointerup="event.preventDefault();event.stopPropagation();document.getElementById('instructionsModal')?.classList.remove('show');document.getElementById('instructionsModal')?.classList.remove('kingmaker-tutorial-mode');document.body.classList.remove('km-tutorial-open');var f=document.getElementById('kingmakerTutorialInlineFrame');if(f)f.srcdoc='';var g=document.getElementById('kingmakerTutorialFrame');if(g)g.srcdoc='';var m=document.getElementById('kingmakerTutorialModal');if(m)m.classList.remove('show');return false;">×</button>
+<iframe class="kingmaker-tutorial-inline-frame" id="kingmakerTutorialInlineFrame" title="Kingmaker 2048 Tutorial" sandbox="allow-scripts"></iframe>
 <h2 id="instructionsTitle">How to play</h2>
 <h3>KINGMAKER 2048</h3>
 <p>Merge matching chess pieces to climb from pawn to king. Arrow keys or swipes slide the board like 2048. You can also click one piece, then a matching piece, to merge it using a legal chess move. Kings turn gold and become fixed blockers. Score as high as you can before no merges remain.</p>
@@ -10855,7 +10990,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 </div>
 </div>
 <script>
-    const VERSION = "0.227";
+    const VERSION = "0.240";
     const GAME_LENGTH_SECONDS = 30;
 
     function analyticsDeviceType() {
@@ -11112,8 +11247,9 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
     const gameHelpBody = document.getElementById("gameHelpBody");
     const gameHelpClose = document.getElementById("gameHelpClose");
     const kingmakerTutorialModal = document.getElementById("kingmakerTutorialModal");
-    const kingmakerTutorialClose = document.getElementById("kingmakerTutorialClose");
+    const kingmakerTutorialRealClose = document.getElementById("kingmakerTutorialRealClose");
     const kingmakerTutorialFrame = document.getElementById("kingmakerTutorialFrame");
+    const kingmakerTutorialInlineFrame = document.getElementById("kingmakerTutorialInlineFrame");
     const kingmakerTutorialTemplate = document.getElementById("kingmakerTutorialTemplate");
     const newRoundBtn = document.getElementById("newRoundBtn");
     const resetScoresBtn = document.getElementById("resetScoresBtn");
@@ -11185,6 +11321,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
     const mobileLeaderboardGrid = document.getElementById("mobileLeaderboardGrid");
     const instructionsModal = document.getElementById("instructionsModal");
     const instructionsClose = document.getElementById("instructionsClose");
+    const kingmakerPhoneClose = document.getElementById("kingmakerPhoneClose");
     const funEgg = document.getElementById("funEgg");
     const draughtsUnlockModal = document.getElementById("draughtsUnlockModal");
     const draughtsUnlockClose = document.getElementById("draughtsUnlockClose");
@@ -13041,17 +13178,24 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
     function showKingmakerTutorial(event) {
       event?.preventDefault?.();
       event?.stopPropagation?.();
-      if (!kingmakerTutorialModal || !kingmakerTutorialFrame || !kingmakerTutorialTemplate) return;
+      if (!instructionsModal || !kingmakerTutorialInlineFrame || !kingmakerTutorialTemplate) return;
 
-      kingmakerTutorialFrame.srcdoc = kingmakerTutorialTemplate.innerHTML.trim();
-      kingmakerTutorialModal.classList.add("show");
+      hideCurrentGameHelp();
+      if (kingmakerTutorialModal) kingmakerTutorialModal.classList.remove("show");
+      if (kingmakerTutorialFrame) kingmakerTutorialFrame.srcdoc = "";
+
+      kingmakerTutorialInlineFrame.srcdoc = kingmakerTutorialTemplate.innerHTML.trim();
+      instructionsModal.classList.add("kingmaker-tutorial-mode");
+      instructionsModal.classList.add("show");
       document.body.classList.add("km-tutorial-open");
     }
 
     function hideKingmakerTutorial() {
       if (kingmakerTutorialModal) kingmakerTutorialModal.classList.remove("show");
+      if (instructionsModal) instructionsModal.classList.remove("kingmaker-tutorial-mode");
       document.body.classList.remove("km-tutorial-open");
       if (kingmakerTutorialFrame) kingmakerTutorialFrame.srcdoc = "";
+      if (kingmakerTutorialInlineFrame) kingmakerTutorialInlineFrame.srcdoc = "";
     }
 
     function showCurrentGameHelp(event) {
@@ -17307,16 +17451,30 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       });
     }
 
-    function showInstructions() {
+    function showInstructions(event) {
+      event?.preventDefault?.();
+      event?.stopPropagation?.();
       if (document.body.classList.contains("mobile-menu-open")) {
         closeMobileMenuPage();
       }
       hideCurrentGameHelp();
+
+      if (isKingmakerMode()) {
+        showKingmakerTutorial(event);
+        return;
+      }
+
+      instructionsModal.classList.remove("kingmaker-tutorial-mode");
       instructionsModal.classList.add("show");
     }
 
     function hideInstructions() {
       instructionsModal.classList.remove("show");
+      instructionsModal.classList.remove("kingmaker-tutorial-mode");
+      document.body.classList.remove("km-tutorial-open");
+      if (kingmakerTutorialInlineFrame) kingmakerTutorialInlineFrame.srcdoc = "";
+      if (kingmakerTutorialFrame) kingmakerTutorialFrame.srcdoc = "";
+      if (kingmakerTutorialModal) kingmakerTutorialModal.classList.remove("show");
     }
 
     document.getElementById("kingmakerResetCancelBtn")?.addEventListener("click", hideKingmakerResetConfirm);
@@ -17336,7 +17494,14 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
     gameHelpModal?.addEventListener("click", event => {
       if (event.target === gameHelpModal) hideCurrentGameHelp();
     });
-    kingmakerTutorialClose?.addEventListener("click", hideKingmakerTutorial);
+    function handleKingmakerTutorialCloseEvent(event) {
+      event?.preventDefault?.();
+      event?.stopPropagation?.();
+      hideKingmakerTutorial();
+    }
+    kingmakerTutorialRealClose?.addEventListener("click", handleKingmakerTutorialCloseEvent);
+    kingmakerTutorialRealClose?.addEventListener("pointerup", handleKingmakerTutorialCloseEvent);
+    kingmakerTutorialRealClose?.addEventListener("touchend", handleKingmakerTutorialCloseEvent, {passive:false});
     kingmakerTutorialModal?.addEventListener("click", event => {
       if (event.target === kingmakerTutorialModal) hideKingmakerTutorial();
     });
@@ -17350,10 +17515,45 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
     leaderboardModal.addEventListener("click", event => {
       if (event.target === leaderboardModal) hideLeaderboardModal();
     });
-    instructionsClose.addEventListener("click", hideInstructions);
+    function handleInstructionsCloseEvent(event) {
+      event?.preventDefault?.();
+      event?.stopPropagation?.();
+      hideInstructions();
+    }
+    instructionsClose.addEventListener("click", handleInstructionsCloseEvent);
+    instructionsClose.addEventListener("pointerup", handleInstructionsCloseEvent);
+    instructionsClose.addEventListener("touchend", handleInstructionsCloseEvent, {passive:false});
     instructionsModal.addEventListener("click", event => {
       if (event.target === instructionsModal) hideInstructions();
     });
+    instructionsModal.addEventListener("touchend", event => {
+      if (event.target === instructionsModal) {
+        event.preventDefault();
+        hideInstructions();
+      }
+    }, {passive:false});
+
+
+    function closeKingmakerFromPhoneButton(event) {
+      event?.preventDefault?.();
+      event?.stopPropagation?.();
+      hideKingmakerTutorial();
+      hideInstructions();
+    }
+
+    kingmakerPhoneClose?.addEventListener("click", closeKingmakerFromPhoneButton);
+    kingmakerPhoneClose?.addEventListener("pointerdown", closeKingmakerFromPhoneButton);
+    kingmakerPhoneClose?.addEventListener("pointerup", closeKingmakerFromPhoneButton);
+    kingmakerPhoneClose?.addEventListener("touchstart", closeKingmakerFromPhoneButton, {passive:false});
+    kingmakerPhoneClose?.addEventListener("touchend", closeKingmakerFromPhoneButton, {passive:false});
+
+    document.addEventListener("click", event => {
+      if (event.target === kingmakerPhoneClose) closeKingmakerFromPhoneButton(event);
+    }, true);
+
+    document.addEventListener("touchend", event => {
+      if (event.target === kingmakerPhoneClose) closeKingmakerFromPhoneButton(event);
+    }, {capture:true, passive:false});
 
     function unlockDraughtsEgg() {
       hideInstructions();
@@ -17757,7 +17957,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js?v=0.227").catch(() => {});
+      navigator.serviceWorker.register("./service-worker.js?v=0.240").catch(() => {});
     });
   }
 </script>
