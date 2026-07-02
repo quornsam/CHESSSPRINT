@@ -9146,6 +9146,82 @@ body.km-computer-autoplay .message {
   box-shadow: 0 0 18px rgba(246,200,91,.10);
 }
 
+
+/* v0.226: in-game KINGMAKER 2048 tutorial modal */
+.kingmaker-tutorial-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:18000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:10px;
+  background:rgba(0,0,0,.72);
+  backdrop-filter:blur(8px);
+}
+.kingmaker-tutorial-backdrop.show{
+  display:flex;
+}
+.kingmaker-tutorial-shell{
+  width:min(780px,calc(100vw - 20px));
+  height:min(92svh,900px);
+  position:relative;
+  border-radius:28px;
+  overflow:hidden;
+  background:#050608;
+  box-shadow:0 28px 90px rgba(0,0,0,.7),0 0 0 1px rgba(246,200,91,.22);
+}
+.kingmaker-tutorial-frame{
+  width:100%;
+  height:100%;
+  border:0;
+  display:block;
+  background:#050608;
+}
+.kingmaker-tutorial-parent-close{
+  position:absolute;
+  top:10px;
+  right:10px;
+  z-index:3;
+  width:42px;
+  height:42px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(5,6,8,.74);
+  color:#fff;
+  font-size:24px;
+  font-weight:1000;
+  line-height:1;
+  cursor:pointer;
+  box-shadow:0 10px 24px rgba(0,0,0,.32);
+}
+.kingmaker-tutorial-parent-close:hover,
+.kingmaker-tutorial-parent-close:focus-visible{
+  border-color:rgba(246,200,91,.75);
+  color:#f6c85b;
+}
+body.km-tutorial-open{
+  overflow:hidden !important;
+}
+@media(max-width:520px){
+  .kingmaker-tutorial-backdrop{
+    padding:4px;
+    align-items:stretch;
+  }
+  .kingmaker-tutorial-shell{
+    width:calc(100vw - 8px);
+    height:calc(100svh - 8px);
+    border-radius:20px;
+  }
+  .kingmaker-tutorial-parent-close{
+    top:8px;
+    right:8px;
+    width:38px;
+    height:38px;
+    font-size:22px;
+  }
+}
+
 </style>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -9449,6 +9525,1286 @@ body.km-computer-autoplay .message {
 <p class="modal-note" id="gameHelpBody">Game instructions.</p>
 </div>
 </div>
+
+<div aria-labelledby="kingmakerTutorialFrameTitle" aria-modal="true" class="kingmaker-tutorial-backdrop" id="kingmakerTutorialModal" role="dialog">
+  <div class="kingmaker-tutorial-shell">
+    <button aria-label="Close Kingmaker 2048 tutorial" class="kingmaker-tutorial-parent-close" id="kingmakerTutorialClose" type="button">×</button>
+    <iframe class="kingmaker-tutorial-frame" id="kingmakerTutorialFrame" title="Kingmaker 2048 Tutorial" sandbox="allow-scripts"></iframe>
+  </div>
+</div>
+<template id="kingmakerTutorialTemplate">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kingmaker 2048 instruction modal — fixed layout clean draft</title>
+<style>
+:root{
+  color-scheme:dark;
+  --panel:#12151d;
+  --panel-2:#191d28;
+  --text:#f5f5f5;
+  --muted:#aeb4c2;
+  --line:rgba(255,255,255,.11);
+  --accent:#f6c85b;
+  --board-size:min(54vw,300px);
+  --keyboard-width:160px;
+  --demo-gap:14px;
+  --demo-main-width:calc(var(--board-size) + var(--keyboard-width) + var(--demo-gap));
+  --board-border:#111;
+  --light-square-bg:#f0d9b5;
+  --dark-square-bg:#b58863;
+  --tile-move-ms:432ms;
+}
+html{width:100%;overflow-x:hidden}
+*{box-sizing:border-box}
+body{
+  width:100%;
+  overflow-x:hidden;
+  margin:0;
+  min-height:100svh;
+  display:grid;
+  place-items:center;
+  padding:22px;
+  background:transparent;
+  color:var(--text);
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.modal-backdrop{width:min(760px,100%)}
+.kingmaker-modal{
+  background:linear-gradient(180deg,rgba(255,255,255,.045),transparent 140px),var(--panel);
+  border:1px solid rgba(246,200,91,.22);
+  border-radius:28px;
+  box-shadow:0 24px 80px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.04) inset;
+  overflow:hidden;
+}
+.modal-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:22px 24px 18px;
+  border-bottom:1px solid var(--line);
+}
+.modal-title{display:flex;align-items:center;gap:12px;min-width:0}
+.close{width:42px;height:42px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font-size:24px;font-weight:900}
+.modal-body{padding:22px 24px 24px;display:grid;gap:18px}
+h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-height:.95}
+.subtitle{margin:5px 0 0;color:var(--muted);font-size:.98rem;line-height:1.3}
+.card{background:var(--panel-2);border:1px solid var(--line);border-radius:20px;padding:18px}
+.card h2{margin:0 0 10px;font-size:1.05rem;color:var(--accent)}
+.plain{color:var(--muted);line-height:1.45;margin:0;font-size:1rem}
+.big-aim{font-size:clamp(1.3rem,3.7vw,2.05rem);font-weight:950;line-height:1.04;letter-spacing:-.055em;margin:0}
+.big-aim strong{color:var(--accent)}
+.aim-list{
+  margin:0;
+  padding-left:1.15rem;
+  color:var(--muted);
+  font-size:1.02rem;
+  line-height:1.45;
+}
+.aim-list li{margin:.32rem 0}
+.aim-list strong{color:var(--accent)}
+.value-grid{
+  width:min(560px,100%);
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:repeat(10,minmax(0,1fr));
+  gap:10px;
+}
+.value-card{
+  grid-column:span 2;
+}
+.value-card.king-tile-value{
+  grid-column:4 / span 2;
+}
+.value-card.edge-king-value{
+  grid-column:6 / span 2;
+}
+.value-card{
+  min-height:96px;
+  display:grid;
+  place-items:center;
+  gap:6px;
+  padding:10px 8px;
+  border-radius:16px;
+  background:rgba(0,0,0,.18);
+  border:1px solid rgba(255,255,255,.08);
+  text-align:center;
+}
+.value-card .km-tile{
+  position:relative;
+  left:auto;
+  top:auto;
+  width:42px;
+  height:42px;
+}
+.value-card .km-glyph{font-size:30px}
+.value-name{font-weight:900;font-size:.82rem;color:#fff}
+.value-points{font-weight:850;color:var(--accent);font-size:.82rem}
+.value-note{margin-top:12px;color:var(--muted);font-size:.92rem;line-height:1.35}
+@media(max-width:850px){
+  .value-grid{
+    width:min(100%,360px);
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:8px;
+  }
+  .value-card{
+    grid-column:span 2;
+    min-height:86px;
+    padding:8px 6px;
+  }
+  .value-card.king-tile-value{
+    grid-column:span 2;
+  }
+  .value-card.edge-king-value{
+    grid-column:3 / span 2;
+  }
+  .value-card .km-tile{
+    width:38px;
+    height:38px;
+  }
+  .value-card .km-glyph{font-size:27px}
+}
+.logo-tile{
+  width:52px;
+  height:52px;
+  border-radius:18%;
+  display:grid;
+  place-items:center;
+  flex:0 0 auto;
+  background:radial-gradient(circle at 34% 26%,#fff2a3,#f6c85b 52%,#9a650e 100%);
+  border:1px solid rgba(70,42,0,.38);
+  box-shadow:0 0 0 2px rgba(246,200,91,.24),0 0 18px rgba(246,200,91,.42),0 8px 18px rgba(0,0,0,.3),inset 0 0 0 3px rgba(255,255,255,.25),inset 0 -10px 18px rgba(106,65,0,.18);
+}
+.logo-tile .logo-glyph{
+  font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols","DejaVu Sans",serif;
+  font-size:38px;
+  line-height:.92;
+  color:#171000;
+  filter:drop-shadow(0 0 8px rgba(255,240,170,.72));
+}
+.aim-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.king-rule{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  padding:12px;
+  border-radius:16px;
+  background:rgba(246,200,91,.12);
+  border:1px solid rgba(246,200,91,.22);
+}
+.demo-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:18px;
+  align-items:start;
+}
+.demo-left{
+  width:var(--demo-main-width);
+  min-width:var(--demo-main-width);
+  display:grid;
+  gap:14px;
+  justify-items:center;
+  margin:0 auto;
+}
+.demo-main-row{
+  width:100%;
+  display:grid;
+  grid-template-columns:var(--board-size) var(--keyboard-width);
+  gap:var(--demo-gap);
+  align-items:center;
+  justify-content:center;
+}
+.demo-copy{
+  width:min(var(--demo-main-width), 100%);
+  margin:0 auto;
+  padding-top:14px;
+  border-top:1px solid rgba(255,255,255,.08);
+}
+.board{
+  width:var(--board-size);
+  height:var(--board-size);
+  position:relative;
+  border:clamp(5px,1.4vmin,10px) solid var(--board-border);
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:0 18px 40px rgba(0,0,0,.45);
+  background:var(--board-border);
+}
+.board-grid{
+  position:absolute;
+  inset:0;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  grid-template-rows:repeat(4,1fr);
+}
+.square{
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);
+}
+.square.light{background:var(--light-square-bg)}
+.square.dark{background:var(--dark-square-bg)}
+.square.selected{
+  position:relative;
+  box-shadow:
+    inset 0 0 0 4px rgba(255,227,103,.98),
+    inset 0 0 0 8px rgba(0,0,0,.42),
+    0 0 18px rgba(255,227,103,.65);
+  z-index:1;
+}
+.tile-layer{
+  position:absolute;
+  inset:0;
+  z-index:2;
+}
+.km-tile{
+  width:calc(var(--board-size) / 4 * .84);
+  height:calc(var(--board-size) / 4 * .84);
+  border-radius:18%;
+  display:grid;
+  place-items:center;
+  position:absolute;
+  transition:
+    left var(--tile-move-ms) cubic-bezier(.18,.86,.22,1),
+    top var(--tile-move-ms) cubic-bezier(.18,.86,.22,1),
+    opacity 180ms ease,
+    transform 180ms ease;
+  box-shadow:
+    0 7px 14px rgba(0,0,0,.28),
+    inset 0 0 0 2px rgba(255,255,255,.18),
+    inset 0 -8px 16px rgba(0,0,0,.12);
+}
+.km-tile.white-tile{
+  background:linear-gradient(145deg,#ffffff,#e3e8ef);
+  border:1px solid rgba(20,24,32,.34);
+}
+.km-tile.black-tile{
+  background:linear-gradient(145deg,#343b4d,#0f121a);
+  border:1px solid rgba(255,255,255,.18);
+}
+.km-tile.gold-tile{
+  background:radial-gradient(circle at 34% 26%,#fff2a3,#f6c85b 52%,#9a650e 100%);
+  border:1px solid rgba(70,42,0,.38);
+  box-shadow:
+    0 0 0 2px rgba(246,200,91,.24),
+    0 0 18px rgba(246,200,91,.42),
+    0 0 34px rgba(246,200,91,.24),
+    0 8px 18px rgba(0,0,0,.3),
+    inset 0 0 0 3px rgba(255,255,255,.25),
+    inset 0 -10px 18px rgba(106,65,0,.18);
+}
+.km-tile.edge-gold{
+  box-shadow:
+    0 0 0 3px rgba(255,255,255,.42),
+    0 0 16px rgba(255,247,176,.92),
+    0 0 34px rgba(255,222,90,.75),
+    0 0 58px rgba(246,200,91,.46),
+    0 10px 22px rgba(0,0,0,.32),
+    inset 0 0 0 3px rgba(255,255,255,.42),
+    inset 0 -10px 18px rgba(126,72,0,.2);
+}
+.km-glyph{
+  font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols","DejaVu Sans",serif;
+  font-size:calc(var(--board-size) / 6.0);
+  line-height:.92;
+  text-shadow:0 1px 2px rgba(0,0,0,.35);
+  transform:translateY(.01em);
+}
+.km-pawn{color:#e03131}.km-knight{color:#22c7ff}.km-bishop{color:#4ade80}.km-rook{color:#60a5fa}.km-queen{color:#ff5fd2}.km-king{color:#171000;filter:drop-shadow(0 0 8px rgba(255,240,170,.72))}
+.logo-tile .logo-glyph,
+.km-glyph{
+  width:1em;
+  height:1em;
+  display:grid;
+  place-items:center;
+  aspect-ratio:1/1;
+  font-family:"DejaVu Sans","Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols","Arial Unicode MS",serif;
+  line-height:1;
+  transform:none;
+  font-stretch:normal;
+}
+.logo-tile .logo-glyph,
+.km-king{
+  transform:none !important;
+  font-stretch:normal !important;
+  scale:1 1;
+}
+.km-tile.pop{animation:pop 250ms cubic-bezier(.15,1.45,.35,1) both}
+.km-tile.spawn{animation:spawn 320ms cubic-bezier(.15,1.45,.35,1) both}
+@keyframes pop{0%{transform:scale(.84)}55%{transform:scale(1.13)}100%{transform:scale(1)}}
+@keyframes spawn{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+.board-message{
+  position:absolute;
+  inset:0;
+  z-index:6;
+  display:grid;
+  place-items:center;
+  padding:22px;
+  background:rgba(7,8,11,.76);
+  color:#fff;
+  font-weight:950;
+  line-height:1.12;
+  letter-spacing:-.045em;
+  text-align:center;
+  font-size:clamp(1.1rem,4.4vw,1.75rem);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:
+    opacity 420ms ease,
+    visibility 0s linear 420ms;
+}
+.board-message.show{
+  opacity:1;
+  visibility:visible;
+  transition:opacity 420ms ease;
+}
+.start-demo-button{
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  z-index:8;
+  border:1px solid rgba(255,244,180,.72);
+  border-radius:999px;
+  padding:13px 22px;
+  background:linear-gradient(180deg,#f8d974,#bd7d13);
+  color:#171000;
+  font:900 1rem/1 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:.02em;
+  text-transform:lowercase;
+  box-shadow:0 12px 26px rgba(0,0,0,.38),0 0 26px rgba(246,200,91,.32),inset 0 1px 0 rgba(255,255,255,.35);
+  cursor:pointer;
+}
+.start-demo-button:hover{filter:brightness(1.06)}
+.start-demo-button:active{transform:translate(-50%,-50%) scale(.97)}
+.start-demo-button.hide{display:none}
+.board-blackout{
+  position:absolute;
+  inset:0;
+  z-index:7;
+  background:#000;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:
+    opacity 620ms ease,
+    visibility 0s linear 620ms;
+}
+.board-blackout.show{
+  opacity:1;
+  visibility:visible;
+  transition:opacity 620ms ease;
+}
+.board.opening-fade .tile-layer{
+  opacity:0;
+}
+.board.opening-fade.show-opening .tile-layer{
+  opacity:1;
+  transition:opacity 520ms ease;
+}
+.board-message .msg-title{
+  display:block;
+  margin-bottom:.45em;
+  color:var(--accent);
+  font-size:1.08em;
+}
+.board-message .msg-line{
+  display:block;
+  margin:.16em 0;
+}
+.board.jammed{
+  animation:jammedShake 320ms ease both;
+}
+@keyframes jammedShake{
+  0%,100%{transform:translateX(0)}
+  22%{transform:translateX(-4px)}
+  46%{transform:translateX(4px)}
+  70%{transform:translateX(-3px)}
+}
+.km-tile .tile-badge{
+  position:absolute;
+  right:-8px;
+  bottom:-8px;
+  min-width:30px;
+  height:22px;
+  padding:0 6px;
+  border-radius:999px;
+  display:grid;
+  place-items:center;
+  background:#10131a;
+  color:var(--accent);
+  border:1px solid rgba(246,200,91,.72);
+  font:950 .72rem/1 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  box-shadow:0 5px 12px rgba(0,0,0,.32);
+}
+.challenge-box{
+  text-align:center;
+  color:#fff;
+  font-weight:950;
+  font-style:italic;
+  font-size:clamp(1.05rem,2.6vw,1.28rem);
+  line-height:1.35;
+  letter-spacing:-.018em;
+}
+.demo-cursor{
+  position:absolute;
+  z-index:7;
+  width:30px;
+  height:44px;
+  opacity:0;
+  transition:left 820ms cubic-bezier(.2,.72,.18,1), top 820ms cubic-bezier(.2,.72,.18,1), opacity 180ms ease, transform 140ms ease;
+  filter:drop-shadow(0 5px 5px rgba(0,0,0,.52));
+  pointer-events:none;
+}
+.demo-cursor.show{opacity:1}
+.demo-cursor.click{transform:scale(.86)}
+.demo-cursor svg{width:30px;height:44px;display:block}
+.keyboard{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-rows:repeat(2,48px);
+  gap:7px;
+  justify-content:center;
+  align-items:center;
+  width:var(--keyboard-width);
+  max-width:100%;
+  height:103px;
+}
+.keycap{
+  display:grid;
+  place-items:center;
+  height:48px;
+  border-radius:12px;
+  background:linear-gradient(180deg,#3a4050,#151923);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:
+    0 5px 0 rgba(0,0,0,.45),
+    0 10px 18px rgba(0,0,0,.28),
+    inset 0 1px 0 rgba(255,255,255,.16);
+  color:#fff;
+  font-weight:950;
+  font-size:1rem;
+}
+.keycap.empty{visibility:hidden}
+.keycap.active{
+  transform:translateY(4px);
+  background:linear-gradient(180deg,#f8d974,#bd7d13);
+  color:#171000;
+  border-color:rgba(255,244,180,.8);
+  box-shadow:
+    0 1px 0 rgba(0,0,0,.55),
+    0 0 22px rgba(246,200,91,.35),
+    inset 0 1px 0 rgba(255,255,255,.35);
+}
+.manual-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.move-card{min-height:150px;border-radius:17px;background:rgba(0,0,0,.19);border:1px solid rgba(255,255,255,.08);padding:11px 9px;display:grid;grid-template-rows:auto 1fr auto auto;gap:8px}
+.move-head{display:flex;justify-content:center}
+.move-name{text-align:center;font-weight:950;font-size:.86rem}
+.move-diagram{width:88px;max-width:100%;aspect-ratio:1;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);border:3px solid #0a0b0e;border-radius:10px;overflow:hidden}
+.cell{background:#b58863;position:relative;display:grid;place-items:center}
+.cell:nth-child(odd){background:#f0d9b5}
+.dot::after{content:"";width:7px;height:7px;border-radius:999px;background:rgba(246,200,91,.95);box-shadow:0 0 8px rgba(246,200,91,.75)}
+.origin::after{content:"♙";color:#111;font-size:20px;line-height:1;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols","DejaVu Sans",serif}
+.move-copy{color:var(--muted);text-align:center;font-size:.78rem;line-height:1.25}
+.manual-instruction{margin-top:14px;padding:14px 15px;border-radius:18px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);color:#dce1ed;font-weight:750;line-height:1.35}
+@media(max-width:850px){
+  :root{
+    --board-size:min(330px, calc(100vw - 72px));
+    --keyboard-width:min(178px, calc(100vw - 96px));
+    --demo-main-width:var(--board-size);
+  }
+  .modal-backdrop{width:100%}
+  .kingmaker-modal{border-radius:22px}
+  .aim-grid,.demo-grid{grid-template-columns:1fr}
+  .demo-left,.demo-copy{justify-self:center}
+  .demo-main-row{
+    width:var(--board-size);
+    max-width:100%;
+    grid-template-columns:1fr;
+    justify-items:center;
+    gap:12px;
+  }
+  .keyboard{
+    width:var(--keyboard-width);
+    justify-self:center;
+  }
+  .demo-left{
+    width:var(--board-size);
+    max-width:100%;
+    min-width:0;
+  }
+  .demo-copy{
+    width:100%;
+    max-width:var(--board-size);
+    text-align:left;
+  }
+  .manual-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:520px){
+  :root{
+    --board-size:min(306px, calc(100vw - 66px));
+    --keyboard-width:min(168px, calc(100vw - 96px));
+  }
+  body{padding:8px}
+  .modal-header{padding:13px 13px 11px}
+  .modal-body{padding:12px;gap:12px}
+  .kingmaker-modal{border-radius:20px}
+  .card{padding:12px;border-radius:17px}
+  .logo-tile{width:44px;height:44px}
+  .logo-tile .logo-glyph{font-size:32px}
+  h1{font-size:clamp(1.18rem,6.5vw,1.58rem);letter-spacing:-.04em}
+  .plain{font-size:.93rem;line-height:1.38}
+  .demo-copy .plain{margin-top:9px !important}
+  .keycap{height:40px;border-radius:10px}
+  .start-demo-button{
+    padding:12px 18px;
+    font-size:.92rem;
+  }
+  .board-message{
+    padding:18px;
+    font-size:clamp(1rem,6.1vw,1.38rem);
+  }
+  .challenge-box{
+    font-size:1rem;
+  }
+  .can-you-do-it{
+    display:block;
+    margin-top:.18em;
+  }
+}
+@media(max-width:360px){
+  :root{
+    --board-size:calc(100vw - 62px);
+    --keyboard-width:156px;
+  }
+  .modal-header{padding:11px}
+  .modal-body{padding:10px;gap:10px}
+  .card{padding:10px}
+  .value-grid{width:100%;gap:6px}
+  .value-card{min-height:78px}
+}
+</style>
+</head>
+<body>
+<div class="modal-backdrop">
+<section class="kingmaker-modal" role="dialog" aria-modal="true" aria-labelledby="kmTitle">
+<header class="modal-header">
+<div class="modal-title">
+  <span class="logo-tile" aria-hidden="true"><span class="logo-glyph">♔</span></span>
+  <div>
+    <h1 id="kmTitle">Kingmaker 2048 Tutorial</h1>
+  </div>
+</div></header>
+
+<div class="modal-body">
+<section class="card">
+<div class="demo-grid">
+<div class="demo-left">
+  <div class="demo-main-row">
+    <div class="board" id="instructionBoard" aria-label="Animated Kingmaker gameplay demo">
+      <div class="board-grid" aria-hidden="true"></div>
+      <div class="tile-layer" id="tileLayer"></div>
+      <div class="board-message" id="boardMessage">You can also manually combine pieces using chess moves.</div>
+      <div class="board-blackout" id="boardBlackout" aria-hidden="true"></div>
+      <button class="start-demo-button" id="startDemoButton" type="button">start demo</button>
+      <div class="demo-cursor" id="demoCursor" aria-hidden="true">
+        <svg viewBox="0 0 32 48" aria-hidden="true">
+          <path d="M5 3 L5 36 L13.5 28.5 L18.8 43.8 L25.2 41.4 L20 26.4 L31 26.4 Z" fill="#fff" stroke="#10131a" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+    <div class="keyboard" aria-hidden="true">
+      <span class="keycap empty"></span><span class="keycap" data-dir="up">↑</span><span class="keycap empty"></span>
+      <span class="keycap" data-dir="left">←</span><span class="keycap" data-dir="down">↓</span><span class="keycap" data-dir="right">→</span>
+    </div>
+  </div>
+  <div class="demo-copy">
+    <p class="plain">Shift all the tiles at once: up, down, left or right.</p>
+    <p class="plain" style="margin-top:12px">Matching adjoining pieces combine as they slide.</p>
+    <p class="plain" style="margin-top:12px">Black and white tiles cannot combine with each other.</p>
+    <p class="plain" style="margin-top:12px"><strong>Pawns → knight → bishop → rook → queen → KING.</strong></p>
+    <p class="plain" style="margin-top:12px">Pieces can also be manually combined using chess moves.</p>
+  </div>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2>Piece values</h2>
+<div class="value-grid" aria-label="Kingmaker piece values">
+  <div class="value-card"><span class="km-tile white-tile"><span class="km-glyph km-pawn">♙</span></span><div class="value-name">Pawn</div><div class="value-points">2</div></div>
+  <div class="value-card"><span class="km-tile white-tile"><span class="km-glyph km-knight">♘</span></span><div class="value-name">Knight</div><div class="value-points">5</div></div>
+  <div class="value-card"><span class="km-tile white-tile"><span class="km-glyph km-bishop">♗</span></span><div class="value-name">Bishop</div><div class="value-points">12</div></div>
+  <div class="value-card"><span class="km-tile white-tile"><span class="km-glyph km-rook">♖</span></span><div class="value-name">Rook</div><div class="value-points">25</div></div>
+  <div class="value-card"><span class="km-tile white-tile"><span class="km-glyph km-queen">♕</span></span><div class="value-name">Queen</div><div class="value-points">100</div></div>
+  <div class="value-card king-value-card king-tile-value"><span class="km-tile gold-tile"><span class="km-glyph km-king">♔</span></span><div class="value-name">King tile</div><div class="value-points">250</div></div>
+  <div class="value-card king-value-card edge-king-value"><span class="km-tile gold-tile edge-gold"><span class="km-glyph km-king">♔</span></span><div class="value-name">Edge king</div><div class="value-points">500</div></div>
+</div>
+<p class="value-note">Only pawns and knights spawn. Bigger pieces are made by combining smaller pieces.</p>
+</section>
+
+<section class="card">
+<p class="challenge-box"><strong><em>We don't know if filling the entire board with king tiles is possible. <span class="can-you-do-it">Can you do it?</span></em></strong></p>
+</section>
+</div>
+</section>
+</div>
+
+<script>
+(() => {
+  const board = document.getElementById("instructionBoard");
+  const grid = board.querySelector(".board-grid");
+  const layer = document.getElementById("tileLayer");
+  const keys = Array.from(document.querySelectorAll(".keycap[data-dir]"));
+  const message = document.getElementById("boardMessage");
+  const cursor = document.getElementById("demoCursor");
+  const startButton = document.getElementById("startDemoButton");
+  const blackout = document.getElementById("boardBlackout");
+
+  const SIZE = 4;
+  const PAWN = 1, KNIGHT = 2, BISHOP = 3, ROOK = 4, QUEEN = 5, KING = 6;
+  const names = {1:"pawn",2:"knight",3:"bishop",4:"rook",5:"queen",6:"king"};
+  const glyphs = {1:"♙",2:"♘",3:"♗",4:"♖",5:"♕",6:"♔"};
+  let boardState = emptyBoard();
+  let idCounter = 0;
+  let selected = null;
+
+  const slideScript = [
+    {dir:"right", spawn:[0,0,"black",PAWN]},
+    {dir:"up",    spawn:[2,1,"white",PAWN]},
+    {dir:"left",  spawn:[3,3,"black",PAWN]},
+    {dir:"down",  spawn:[0,2,"white",KNIGHT]},
+    {dir:"right", spawn:[1,0,"black",PAWN]},
+    {dir:"up",    spawn:[3,1,"white",KNIGHT]},
+    {dir:"left",  spawn:[2,3,"black",KNIGHT]},
+    {dir:"down",  spawn:[0,1,"white",PAWN]}
+  ];
+
+  function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+
+  async function fadeOpeningPosition(){
+    board.classList.add("opening-fade");
+    board.classList.remove("show-opening");
+    await wait(30);
+    board.classList.add("show-opening");
+    await wait(560);
+    board.classList.remove("opening-fade","show-opening");
+  }
+
+  async function endSectionPause(){
+    await wait(500);
+  }
+
+  async function fadeToBlackBeforeReplay(){
+    blackout.classList.add("show");
+    await wait(720);
+  }
+
+  function emptyBoard(){return Array.from({length:SIZE},()=>Array(SIZE).fill(null));}
+  function makePiece(r,c,side,type,spawn=false){return {id:++idCounter,r,c,side,type,spawn};}
+  function sameMergeable(a,b){return a && b && a.side===b.side && a.type===b.type && a.type<KING;}
+
+  function renderGrid(){
+    grid.innerHTML = "";
+    for(let r=0;r<SIZE;r++){
+      for(let c=0;c<SIZE;c++){
+        const sq = document.createElement("span");
+        sq.className = `square ${(r+c)%2===0 ? "light":"dark"}`;
+        if(selected && selected.r===r && selected.c===c) sq.classList.add("selected");
+        grid.appendChild(sq);
+      }
+    }
+  }
+
+  function tileMetrics(){
+    const size = board.clientWidth / SIZE;
+    const tile = size * .84;
+    const pad = (size - tile) / 2;
+    return {size, tile, pad};
+  }
+
+  function pos(r,c){
+    const m = tileMetrics();
+    return {left:c*m.size+m.pad, top:r*m.size+m.pad};
+  }
+
+  function classFor(p){
+    if(p.type===KING) return "gold-tile" + (p.r===0||p.c===0||p.r===SIZE-1||p.c===SIZE-1 ? " edge-gold":"");
+    return p.side==="black" ? "black-tile":"white-tile";
+  }
+
+  function glyphClass(p){return `km-${names[p.type]}`;}
+  function tileHTML(p){return `<span class="km-glyph ${glyphClass(p)}">${p.type===KING ? "♔" : glyphs[p.type]}</span>${p.badge ? `<span class="tile-badge">${p.badge}</span>` : ""}`;}
+
+  function createTile(p){
+    const el = document.createElement("span");
+    el.className = `km-tile ${classFor(p)}`;
+    el.dataset.id = p.id;
+    el.innerHTML = tileHTML(p);
+    const where = pos(p.r,p.c);
+    const m = tileMetrics();
+    el.style.width = `${m.tile}px`;
+    el.style.height = `${m.tile}px`;
+    el.style.left = `${where.left}px`;
+    el.style.top = `${where.top}px`;
+    if(p.spawn) el.classList.add("spawn");
+    layer.appendChild(el);
+    return el;
+  }
+
+  function syncTiles({popIds=[]}={}){
+    renderGrid();
+    const live = new Set();
+    for(const row of boardState){
+      for(const p of row){
+        if(!p) continue;
+        live.add(String(p.id));
+        let el = layer.querySelector(`[data-id="${p.id}"]`);
+        if(!el) el = createTile(p);
+        el.className = `km-tile ${classFor(p)}`;
+        if(popIds.includes(p.id)) el.classList.add("pop");
+        if(p.spawn) el.classList.add("spawn");
+        el.innerHTML = tileHTML(p);
+        const where = pos(p.r,p.c);
+        const m = tileMetrics();
+        el.style.width = `${m.tile}px`;
+        el.style.height = `${m.tile}px`;
+        el.style.left = `${where.left}px`;
+        el.style.top = `${where.top}px`;
+      }
+    }
+    Array.from(layer.children).forEach(el=>{
+      if(!live.has(el.dataset.id)){
+        el.style.opacity = "0";
+        el.style.transform = "scale(.72)";
+        window.setTimeout(()=>el.remove(),180);
+      }
+    });
+    for(const row of boardState){
+      for(const p of row){
+        if(p) p.spawn = false;
+      }
+    }
+  }
+
+  function mergeLine(cells){
+    const compact = cells.filter(Boolean);
+    const out = [];
+    const popIds = [];
+    for(let i=0;i<compact.length;i++){
+      const a = compact[i], b = compact[i+1];
+      if(sameMergeable(a,b)){
+        a.type += 1;
+        popIds.push(a.id);
+        out.push(a);
+        i++;
+      }else{
+        out.push(a);
+      }
+    }
+    return {out,popIds};
+  }
+
+  function mergeSegment(values){
+    const compact = values.filter(Boolean);
+    const out = [];
+    const popIds = [];
+    for(let i=0;i<compact.length;i++){
+      const a = compact[i], b = compact[i+1];
+      if(sameMergeable(a,b)){
+        // Use the trailing tile as the survivor so it visibly slides into the merge square.
+        // This restores the smoother, standardised movement from the earlier good build.
+        b.type += 1;
+        popIds.push(b.id);
+        out.push(b);
+        i++;
+      }else{
+        out.push(a);
+      }
+    }
+    return {out,popIds};
+  }
+
+  function mergeLineWithKings(values){
+    const result = Array(values.length).fill(null);
+    const popIds = [];
+    let start = 0;
+
+    while(start < values.length){
+      if(values[start] && values[start].type === KING){
+        result[start] = values[start];
+        start += 1;
+        continue;
+      }
+
+      let end = start;
+      while(end < values.length && !(values[end] && values[end].type === KING)){
+        end += 1;
+      }
+
+      const merged = mergeSegment(values.slice(start,end));
+      popIds.push(...merged.popIds);
+      merged.out.forEach((piece,i)=>result[start+i]=piece);
+
+      if(end < values.length && values[end] && values[end].type === KING){
+        result[end] = values[end];
+      }
+
+      start = end + 1;
+    }
+
+    return {out:result,popIds};
+  }
+
+  function move(dir){
+    const next = emptyBoard();
+    const popIds = [];
+    const writeLine = (values,coords) => {
+      const merged = mergeLineWithKings(values);
+      popIds.push(...merged.popIds);
+      merged.out.forEach((p,i)=>{
+        if(!p) return;
+        const [r,c] = coords[i];
+        p.r = r;
+        p.c = c;
+        next[r][c] = p;
+      });
+    };
+
+    for(let i=0;i<SIZE;i++){
+      if(dir==="left"){
+        const values=[]; const coords=[];
+        for(let c=0;c<SIZE;c++){ values.push(boardState[i][c]); coords.push([i,c]); }
+        writeLine(values,coords);
+      }
+      if(dir==="right"){
+        const values=[]; const coords=[];
+        for(let c=SIZE-1;c>=0;c--){ values.push(boardState[i][c]); coords.push([i,c]); }
+        writeLine(values,coords);
+      }
+      if(dir==="up"){
+        const values=[]; const coords=[];
+        for(let r=0;r<SIZE;r++){ values.push(boardState[r][i]); coords.push([r,i]); }
+        writeLine(values,coords);
+      }
+      if(dir==="down"){
+        const values=[]; const coords=[];
+        for(let r=SIZE-1;r>=0;r--){ values.push(boardState[r][i]); coords.push([r,i]); }
+        writeLine(values,coords);
+      }
+    }
+    boardState = next;
+    return popIds;
+  }
+
+  function spawn(spec){
+    const [r,c,side,type] = spec;
+    const p = makePiece(r,c,side,type,true);
+    if(!boardState[r][c]){
+      boardState[r][c] = p;
+      return;
+    }
+    for(let rr=0;rr<SIZE;rr++){
+      for(let cc=0;cc<SIZE;cc++){
+        if(!boardState[rr][cc]){
+          p.r=rr; p.c=cc; boardState[rr][cc]=p; return;
+        }
+      }
+    }
+  }
+
+  function snapshotBoard(){
+    return boardState.map(row => row.map(p => p ? {...p} : null));
+  }
+
+  function sameBoard(a,b){
+    for(let r=0;r<SIZE;r++){
+      for(let c=0;c<SIZE;c++){
+        const x = a[r][c];
+        const y = b[r][c];
+        if(!x && !y) continue;
+        if(!x || !y) return false;
+        if(x.side !== y.side || x.type !== y.type || x.id !== y.id) return false;
+      }
+    }
+    return true;
+  }
+
+  function wouldMove(dir){
+    const before = snapshotBoard();
+    move(dir);
+    const changed = !sameBoard(before, boardState);
+    boardState = before;
+    return changed;
+  }
+
+  function usefulDirection(preferred){
+    if(wouldMove(preferred)) return preferred;
+    const options = ["right","up","left","down"];
+    for(const dir of options){
+      if(wouldMove(dir)) return dir;
+    }
+    return null;
+  }
+
+  function press(dir){
+    keys.forEach(k=>k.classList.toggle("active",k.dataset.dir===dir));
+    window.setTimeout(()=>keys.forEach(k=>k.classList.remove("active")),625);
+  }
+
+  function loadBoard(layout){
+    selected = null;
+    message.classList.remove("show");
+    cursor.classList.remove("show","click");
+    boardState = emptyBoard();
+    layer.innerHTML = "";
+    idCounter = 0;
+
+    for(const item of layout){
+      boardState[item.r][item.c] = makePiece(item.r,item.c,item.side || "white",item.type);
+    }
+    syncTiles();
+  }
+
+  function setupSlidingBoard(){
+    // One continuous board. Every shown key stroke creates a merge.
+    // Spawns are only pawns or knights, matching normal gameplay.
+    loadBoard([
+      {r:0,c:0,type:PAWN,side:"white"},
+      {r:0,c:2,type:BISHOP,side:"black"},
+      {r:0,c:3,type:PAWN,side:"white"},
+      {r:1,c:0,type:BISHOP,side:"black"},
+      {r:2,c:0,type:KNIGHT,side:"black"},
+      {r:2,c:2,type:BISHOP,side:"black"},
+      {r:2,c:3,type:PAWN,side:"white"},
+      {r:3,c:1,type:KNIGHT,side:"white"},
+      {r:3,c:2,type:PAWN,side:"white"},
+      {r:3,c:3,type:PAWN,side:"white"}
+    ]);
+  }
+
+  async function showBoardMessage(text, hold = 3600){
+    selected = null;
+    boardState = emptyBoard();
+    layer.innerHTML = "";
+    syncTiles();
+    cursor.classList.remove("show","click");
+    message.innerHTML = text;
+    message.classList.add("show");
+    await wait(420 + hold);
+    message.classList.remove("show");
+    await wait(460);
+  }
+
+  async function showIntroMessage(){
+    await showBoardMessage("Use the arrows on your keyboard to shift the tiles around to combine pieces.", 4100);
+  }
+
+  async function doKeyMove(dir, spawnSpec = null, pauseAfter = 1160){
+    press(dir);
+    await wait(300);
+
+    const popIds = move(dir);
+    syncTiles({popIds});
+
+    await wait(516);
+
+    if(spawnSpec){
+      spawn(spawnSpec);
+      syncTiles();
+    }
+
+    await wait(pauseAfter);
+  }
+
+  async function runSlideDemo(){
+    setupSlidingBoard();
+    await fadeOpeningPosition();
+    await wait(850);
+
+    const moves = [
+      {dir:"up",    spawn:[2,2,"white",KNIGHT]}, // merge
+      {dir:"left",  spawn:[3,1,"white",PAWN]},   // merge
+      {dir:"up",    spawn:[3,1,"white",PAWN]},   // merge
+      {dir:"up",    spawn:[1,3,"black",KNIGHT]}, // merge
+      {dir:"up",    spawn:[3,2,"black",KNIGHT]}, // merge
+      {dir:"up",    spawn:[1,1,"white",KNIGHT]}, // merge
+      {dir:"right", spawn:[3,3,"black",KNIGHT]}, // merge
+      {dir:"down",  spawn:[1,2,"white",PAWN]},   // merge
+      {dir:"up",    spawn:[2,0,"white",PAWN]},   // merge
+      {dir:"right", spawn:[3,2,"white",KNIGHT]}  // merge
+    ];
+
+    for(const item of moves){
+      await doKeyMove(item.dir, item.spawn, 1160);
+    }
+
+    await wait(500);
+  }
+
+  async function clearForManualMessage(){
+    await showBoardMessage("You can also manually combine pieces using chess moves.", 3900);
+  }
+
+  async function clearForKingMessage(){
+    await showBoardMessage("A king tile does not move. Other pieces move around it.", 3800);
+  }
+
+  function setupManualChainBoard(){
+    message.classList.remove("show");
+    selected = null;
+    boardState = emptyBoard();
+    layer.innerHTML = "";
+    idCounter = 0;
+
+    // Board shown as:
+    // q o o b
+    // o p o o
+    // o p o o
+    // n o o r
+    // Coordinates are normal chess-board coordinates: A1 bottom-left, D4 top-right.
+    boardState[0][0] = makePiece(0,0,"white",QUEEN);   // A4
+    boardState[0][3] = makePiece(0,3,"white",BISHOP);  // D4
+    boardState[1][1] = makePiece(1,1,"white",PAWN);    // B3
+    boardState[2][1] = makePiece(2,1,"white",PAWN);    // B2
+    boardState[3][0] = makePiece(3,0,"white",KNIGHT);  // A1
+    boardState[3][3] = makePiece(3,3,"white",ROOK);    // D1
+
+    syncTiles();
+  }
+
+  function cellCenter(cell){
+    const size = board.clientWidth / SIZE;
+    return {x: cell.c*size + size*.55, y: cell.r*size + size*.42};
+  }
+
+  async function moveCursor(cell){
+    const p = cellCenter(cell);
+    cursor.classList.add("show");
+    cursor.style.left = `${p.x}px`;
+    cursor.style.top = `${p.y}px`;
+    await wait(920);
+  }
+
+  async function clickCursor(){
+    cursor.classList.add("click");
+    await wait(160);
+    cursor.classList.remove("click");
+    await wait(300);
+  }
+
+  async function animateManualMerge(from,to){
+    const source = boardState[from.r][from.c];
+    const target = boardState[to.r][to.c];
+    if(!source || !target || !sameMergeable(source,target)) return;
+
+    const sourceEl = layer.querySelector(`[data-id="${source.id}"]`);
+    if(sourceEl){
+      const where = pos(to.r,to.c);
+      sourceEl.style.left = `${where.left}px`;
+      sourceEl.style.top = `${where.top}px`;
+      await wait(460);
+      sourceEl.remove();
+    }
+
+    boardState[from.r][from.c] = null;
+    target.type += 1;
+    selected = null;
+    syncTiles({popIds:[target.id]});
+  }
+
+  async function runManualDemo(){
+    setupManualChainBoard();
+    await fadeOpeningPosition();
+    await wait(900);
+
+    const chain = [
+      { from:{r:2,c:1}, to:{r:1,c:1} }, // B2 pawn joins B3 pawn -> knight
+      { from:{r:1,c:1}, to:{r:3,c:0} }, // B3 knight joins A1 knight -> bishop
+      { from:{r:3,c:0}, to:{r:0,c:3} }, // A1 bishop joins D4 bishop -> rook
+      { from:{r:0,c:3}, to:{r:3,c:3} }, // D4 rook joins D1 rook -> queen
+      { from:{r:3,c:3}, to:{r:0,c:0} }  // D1 queen joins A4 queen -> king
+    ];
+
+    for(const step of chain){
+      await moveCursor(step.from);
+      await clickCursor();
+      selected = step.from;
+      syncTiles();
+      await wait(760);
+
+      await moveCursor(step.to);
+      await clickCursor();
+      await animateManualMerge(step.from, step.to);
+
+      await wait(1050);
+      selected = null;
+      syncTiles();
+      await wait(320);
+    }
+
+    await wait(1200);
+    cursor.classList.remove("show","click");
+  }
+
+  async function runKingDemo(){
+    // King tile starts in one of the middle squares and stays fixed.
+    loadBoard([
+      {r:1,c:1,type:KING,side:"white"},
+      {r:3,c:0,type:PAWN,side:"black"},
+      {r:3,c:1,type:PAWN,side:"black"},
+      {r:0,c:3,type:BISHOP,side:"white"},
+      {r:2,c:3,type:KNIGHT,side:"black"}
+    ]);
+
+    await fadeOpeningPosition();
+    await wait(850);
+
+    const moves = [
+      {dir:"right", spawn:[0,0,"white",PAWN]},
+      {dir:"up",    spawn:[3,2,"black",PAWN]},
+      {dir:"left",  spawn:[2,3,"white",KNIGHT]},
+      {dir:"down",  spawn:[0,2,"black",PAWN]},
+      {dir:"right", spawn:[3,0,"white",KNIGHT]}
+    ];
+
+    for(const item of moves){
+      await doKeyMove(item.dir, item.spawn, 1250);
+    }
+
+    await wait(800);
+  }
+
+  async function clearForAimMessage(){
+    await showBoardMessage('<span class="msg-title">Aim of the game</span><span class="msg-line">Make as many king tiles as possible.</span><span class="msg-line">Edge king tiles are worth more points.</span>', 4300);
+  }
+
+  async function runAimDemo(){
+    loadBoard([
+      {r:0,c:2,type:QUEEN,side:"white"},
+      {r:0,c:3,type:QUEEN,side:"white"},
+      {r:1,c:1,type:KING,side:"white"},
+      {r:2,c:0,type:PAWN,side:"black"},
+      {r:3,c:2,type:KNIGHT,side:"black"}
+    ]);
+
+    await fadeOpeningPosition();
+
+    // Show the ordinary king value first.
+    const centreKing = boardState[1][1];
+    if(centreKing) centreKing.badge = "250";
+    syncTiles();
+    await wait(1000);
+
+    // Merge two queens onto the edge to make the more valuable edge king tile.
+    press("right");
+    await wait(300);
+    const popIds = move("right");
+    syncTiles({popIds});
+    await wait(560);
+
+    const edgeKing = boardState[0][3];
+    if(edgeKing) edgeKing.badge = "500";
+    syncTiles({popIds: edgeKing ? [edgeKing.id] : []});
+    await wait(1900);
+  }
+
+  async function clearForGameOverMessage(){
+    await showBoardMessage('<span class="msg-title">Game over</span><span class="msg-line">The game is over when the board is jammed.</span><span class="msg-line">No legal move can be made.</span>', 4300);
+  }
+
+  async function tryBlockedKey(dir){
+    press(dir);
+    board.classList.remove("jammed");
+    void board.offsetWidth;
+    board.classList.add("jammed");
+    await wait(620);
+    board.classList.remove("jammed");
+    await wait(260);
+  }
+
+  async function runGameOverDemo(){
+    loadBoard([
+      {r:0,c:0,type:PAWN,side:"white"},
+      {r:0,c:1,type:KNIGHT,side:"black"},
+      {r:0,c:2,type:BISHOP,side:"white"},
+      {r:0,c:3,type:KING,side:"white"},
+      {r:1,c:0,type:PAWN,side:"black"},
+      {r:1,c:1,type:KING,side:"white"},
+      {r:1,c:2,type:ROOK,side:"white"},
+      {r:1,c:3,type:BISHOP,side:"black"},
+      {r:2,c:0,type:KNIGHT,side:"white"},
+      {r:2,c:1,type:ROOK,side:"black"},
+      {r:2,c:2,type:KING,side:"white"},
+      {r:2,c:3,type:QUEEN,side:"white"},
+      {r:3,c:0,type:KING,side:"white"},
+      {r:3,c:1,type:QUEEN,side:"black"},
+      {r:3,c:2,type:KING,side:"white"},
+      {r:3,c:3,type:KING,side:"white"}
+    ]);
+
+    await fadeOpeningPosition();
+    await wait(900);
+    await tryBlockedKey("left");
+    await tryBlockedKey("up");
+    await tryBlockedKey("right");
+    await tryBlockedKey("down");
+
+    message.innerHTML = '<span class="msg-title">No legal move</span><span class="msg-line">Game over.</span>';
+    message.classList.add("show");
+    await wait(1500);
+  }
+
+  async function runDemoOnce(){
+    await showIntroMessage();
+    await endSectionPause();
+
+    await runSlideDemo();
+    await endSectionPause();
+
+    await clearForManualMessage();
+    await runManualDemo();
+    await endSectionPause();
+
+    await clearForKingMessage();
+    await runKingDemo();
+    await endSectionPause();
+
+    await clearForAimMessage();
+    await runAimDemo();
+    await endSectionPause();
+
+    await clearForGameOverMessage();
+    await runGameOverDemo();
+    await endSectionPause();
+
+    await fadeToBlackBeforeReplay();
+    startButton.textContent = "replay demo";
+    startButton.classList.remove("hide");
+    demoStarted = false;
+  }
+
+  renderGrid();
+
+  let demoStarted = false;
+  startButton.addEventListener("click", () => {
+    if(demoStarted) return;
+    demoStarted = true;
+    startButton.classList.add("hide");
+    blackout.classList.remove("show");
+    message.classList.remove("show");
+    board.classList.remove("jammed");
+    runDemoOnce();
+  });
+
+  window.addEventListener("resize",()=>syncTiles());
+})();
+</script>
+</body>
+</html>
+</template>
 <div aria-labelledby="leaderboardModalTitle" aria-modal="true" class="leaderboard-modal-backdrop" id="leaderboardModal" role="dialog">
 <div class="leaderboard-modal">
 <button aria-label="Close leaderboards" class="leaderboard-modal-close" id="leaderboardModalClose" type="button">×</button>
@@ -9463,7 +10819,8 @@ body.km-computer-autoplay .message {
 <p>Sam Cornwell built this. His daughter Olive helped him vibe code it. As chief tester, Olive did a hella lot of work.</p>
 <p>Sam loves chess, although he's not very good. Manages about 1500 elo on Blitz over on TakeTakeTake — follow him. He's no contender but loves getting a good thrashing by a GM and learning new things.</p>
 <p>KWIK CHESS is designed to help people get used to moving the mouse quickly over a chess board. It can also be really useful to keep your brain sharp.</p>
-<p class="easter-version">Version 0.225</p>
+<p class="easter-version">Version 0.227</p>
+<p class="music-credit">Secret Kingmaker computer-play music: <em>Moonlit Recital</em>, generated by Sam Cornwell.</p>
 </div>
 </div>
 </div>
@@ -9498,7 +10855,7 @@ body.km-computer-autoplay .message {
 </div>
 </div>
 <script>
-    const VERSION = "0.225";
+    const VERSION = "0.227";
     const GAME_LENGTH_SECONDS = 30;
 
     function analyticsDeviceType() {
@@ -9754,6 +11111,10 @@ body.km-computer-autoplay .message {
     const gameHelpTitle = document.getElementById("gameHelpTitle");
     const gameHelpBody = document.getElementById("gameHelpBody");
     const gameHelpClose = document.getElementById("gameHelpClose");
+    const kingmakerTutorialModal = document.getElementById("kingmakerTutorialModal");
+    const kingmakerTutorialClose = document.getElementById("kingmakerTutorialClose");
+    const kingmakerTutorialFrame = document.getElementById("kingmakerTutorialFrame");
+    const kingmakerTutorialTemplate = document.getElementById("kingmakerTutorialTemplate");
     const newRoundBtn = document.getElementById("newRoundBtn");
     const resetScoresBtn = document.getElementById("resetScoresBtn");
     const fullscreenBtn = document.getElementById("fullscreenBtn");
@@ -10671,15 +12032,14 @@ body.km-computer-autoplay .message {
       sizeBoardToWindow();
     }
 
-    const KM_CLAIR_DE_LUNE_URL = "https://upload.wikimedia.org/wikipedia/commons/b/be/Clair_de_lune_%28Claude_Debussy%29_Suite_bergamasque.ogg";
+    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3";
 
     function kmStartComputerMusic() {
       kmStopComputerMusic();
       try {
-        kmComputerMusicAudio = new Audio(KM_CLAIR_DE_LUNE_URL);
+        kmComputerMusicAudio = new Audio(KM_COMPUTER_MUSIC_URL);
         kmComputerMusicAudio.loop = true;
         kmComputerMusicAudio.preload = "auto";
-        kmComputerMusicAudio.crossOrigin = "anonymous";
         kmComputerMusicAudio.volume = 0.16;
         kmComputerMusicAudio.play().catch(() => {
           messageEl.textContent = "Computer play: browser blocked the music until audio is allowed.";
@@ -11678,9 +13038,29 @@ body.km-computer-autoplay .message {
       window.requestAnimationFrame(tick);
     }
 
+    function showKingmakerTutorial(event) {
+      event?.preventDefault?.();
+      event?.stopPropagation?.();
+      if (!kingmakerTutorialModal || !kingmakerTutorialFrame || !kingmakerTutorialTemplate) return;
+
+      kingmakerTutorialFrame.srcdoc = kingmakerTutorialTemplate.innerHTML.trim();
+      kingmakerTutorialModal.classList.add("show");
+      document.body.classList.add("km-tutorial-open");
+    }
+
+    function hideKingmakerTutorial() {
+      if (kingmakerTutorialModal) kingmakerTutorialModal.classList.remove("show");
+      document.body.classList.remove("km-tutorial-open");
+      if (kingmakerTutorialFrame) kingmakerTutorialFrame.srcdoc = "";
+    }
+
     function showCurrentGameHelp(event) {
       event?.preventDefault?.();
       event?.stopPropagation?.();
+      if (isKingmakerMode()) {
+        showKingmakerTutorial(event);
+        return;
+      }
       gameHelpTitle.textContent = currentPanelTitle();
       gameHelpBody.textContent = currentGameHelpText();
       gameHelpModal.classList.add("show");
@@ -15956,6 +17336,13 @@ body.km-computer-autoplay .message {
     gameHelpModal?.addEventListener("click", event => {
       if (event.target === gameHelpModal) hideCurrentGameHelp();
     });
+    kingmakerTutorialClose?.addEventListener("click", hideKingmakerTutorial);
+    kingmakerTutorialModal?.addEventListener("click", event => {
+      if (event.target === kingmakerTutorialModal) hideKingmakerTutorial();
+    });
+    window.addEventListener("message", event => {
+      if (event?.data && event.data.type === "kwik-chess-close-kingmaker-tutorial") hideKingmakerTutorial();
+    });
 
     instructionsBtn.addEventListener("click", showInstructions);
     leaderboardBtn.addEventListener("click", () => openLeaderboardModal());
@@ -16370,7 +17757,7 @@ body.km-computer-autoplay .message {
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js?v=0.225").catch(() => {});
+      navigator.serviceWorker.register("./service-worker.js?v=0.227").catch(() => {});
     });
   }
 </script>
