@@ -9343,6 +9343,241 @@ body.km-tutorial-open{
   }
 }
 
+
+/* v0.245 web test: hidden faux-3D board skin.
+   Unlock by clicking outside-board labels in order: 3, D, 3, D. */
+body.kwik-3d-mode .board-frame{
+  perspective:1100px;
+  filter:drop-shadow(0 30px 34px rgba(0,0,0,.52));
+}
+
+body.kwik-3d-mode .board{
+  transform:rotateX(var(--kwik-3d-tilt-x, 7deg)) rotateY(var(--kwik-3d-tilt-y, 0deg)) rotateZ(var(--kwik-3d-tilt-z, -1.1deg)) translateY(-3px);
+  transform-origin:50% 58%;
+  border-color:#17110b;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:
+    0 32px 50px rgba(0,0,0,.54),
+    0 12px 0 #0b0907,
+    0 0 0 2px rgba(246,200,91,.18),
+    inset 0 2px 0 rgba(255,255,255,.18),
+    inset 0 -10px 18px rgba(0,0,0,.28);
+  transition:transform .32s ease, box-shadow .32s ease, filter .32s ease;
+}
+
+body.kwik-3d-mode .square{
+  overflow:visible;
+  transform-style:preserve-3d;
+  box-shadow:
+    inset 1px 1px 0 rgba(255,255,255,.32),
+    inset -2px -2px 0 rgba(0,0,0,.18);
+}
+
+body.kwik-3d-mode .square::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,0) 38%,rgba(0,0,0,.16) 100%);
+}
+
+body.kwik-3d-mode .square.light{
+  background:
+    linear-gradient(145deg,#ffe7be,#dfbc87 58%,#b98e59);
+}
+
+body.kwik-3d-mode .square.dark{
+  background:
+    linear-gradient(145deg,#c79763,#9a633a 58%,#70411f);
+}
+
+body.kwik-3d-mode .piece-holder{
+  position:relative;
+  z-index:2;
+  filter:drop-shadow(0 9px 6px rgba(0,0,0,.34));
+}
+
+body.kwik-3d-mode .piece-holder .unicode-piece.piece{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:82% !important;
+  height:82% !important;
+  border-radius:999px !important;
+  position:relative !important;
+  overflow:hidden !important;
+  transform:translateY(-4%) !important;
+  font-size:calc(var(--board-size) / 11.6) !important;
+  line-height:1 !important;
+  text-align:center !important;
+  box-shadow:
+    0 9px 9px rgba(0,0,0,.32),
+    inset 0 5px 8px rgba(255,255,255,.58),
+    inset 0 -13px 18px rgba(0,0,0,.24),
+    inset 0 0 0 2px rgba(255,255,255,.23) !important;
+}
+
+body.kwik-3d-mode .piece-holder .unicode-piece.piece::before{
+  content:"";
+  position:absolute;
+  left:12%;
+  top:7%;
+  width:58%;
+  height:35%;
+  border-radius:999px;
+  background:radial-gradient(ellipse at 35% 20%,rgba(255,255,255,.92),rgba(255,255,255,.42) 45%,rgba(255,255,255,0) 72%);
+  transform:rotate(-18deg);
+  pointer-events:none;
+}
+
+body.kwik-3d-mode .piece-holder .unicode-piece.unicode-white{
+  color:#f7f3e8 !important;
+  background:
+    radial-gradient(circle at 35% 25%,rgba(255,255,255,.98),rgba(225,230,235,.98) 48%,rgba(168,176,186,.98) 100%) !important;
+  -webkit-text-stroke:1.4px rgba(18,20,24,.78) !important;
+  text-shadow:
+    0 1px 0 rgba(255,255,255,.65),
+    0 2px 3px rgba(0,0,0,.34) !important;
+}
+
+body.kwik-3d-mode .piece-holder .unicode-piece.unicode-black{
+  color:#11151f !important;
+  background:
+    radial-gradient(circle at 35% 25%,rgba(108,118,139,.98),rgba(48,55,70,.98) 48%,rgba(14,17,25,.98) 100%) !important;
+  -webkit-text-stroke:.7px rgba(255,255,255,.22) !important;
+  text-shadow:
+    0 1px 0 rgba(255,255,255,.18),
+    0 2px 3px rgba(0,0,0,.46) !important;
+}
+
+body.kwik-3d-mode .board.kingmaker-mode .km-tile{
+  width:82% !important;
+  height:82% !important;
+  border-radius:999px !important;
+  transform:translateY(-4%) !important;
+  overflow:hidden !important;
+  box-shadow:
+    0 10px 10px rgba(0,0,0,.34),
+    inset 0 6px 9px rgba(255,255,255,.55),
+    inset 0 -14px 20px rgba(0,0,0,.25),
+    inset 0 0 0 2px rgba(255,255,255,.24) !important;
+}
+
+body.kwik-3d-mode .board.kingmaker-mode .km-tile::after{
+  content:"" !important;
+  position:absolute !important;
+  left:11% !important;
+  top:7% !important;
+  width:58% !important;
+  height:34% !important;
+  border:0 !important;
+  border-radius:999px !important;
+  background:radial-gradient(ellipse at 35% 20%,rgba(255,255,255,.92),rgba(255,255,255,.45) 45%,rgba(255,255,255,0) 72%) !important;
+  transform:rotate(-18deg) !important;
+  pointer-events:none !important;
+}
+
+body.kwik-3d-mode .board.kingmaker-mode .km-tile.white-tile{
+  background:radial-gradient(circle at 35% 25%,#ffffff,#dfe7ef 50%,#9faabc 100%) !important;
+}
+
+body.kwik-3d-mode .board.kingmaker-mode .km-tile.black-tile{
+  background:radial-gradient(circle at 35% 25%,#6f7890,#303746 48%,#0c1018 100%) !important;
+}
+
+body.kwik-3d-mode .board.kingmaker-mode .km-tile.gold-tile{
+  background:radial-gradient(circle at 35% 24%,#fff8b8,#f6c85b 50%,#9a650e 100%) !important;
+}
+
+body.kwik-3d-mode .board.kingmaker-mode .km-glyph{
+  position:relative;
+  z-index:2;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));
+}
+
+body.kwik-3d-mode .outside-ranks span,
+body.kwik-3d-mode .outside-files span{
+  color:#f6c85b;
+  text-shadow:0 2px 5px rgba(0,0,0,.5);
+}
+
+.outside-ranks span,
+.outside-files span{
+  border-radius:8px;
+}
+
+.outside-ranks span[data-kwik-3d-key],
+.outside-files span[data-kwik-3d-key]{
+  cursor:pointer;
+  padding:2px 5px;
+}
+
+.outside-ranks span.kwik-3d-code-hit,
+.outside-files span.kwik-3d-code-hit{
+  color:#f6c85b;
+  background:rgba(246,200,91,.14);
+  box-shadow:0 0 0 1px rgba(246,200,91,.28);
+}
+
+body.kwik-3d-mode .target-piece-card{
+  border-radius:999px !important;
+  background:radial-gradient(circle at 35% 25%,#ffffff,#dfe7ef 52%,#9faabc 100%) !important;
+  box-shadow:
+    0 12px 16px rgba(0,0,0,.35),
+    inset 0 6px 9px rgba(255,255,255,.55),
+    inset 0 -14px 20px rgba(0,0,0,.22) !important;
+}
+
+
+body.kwik-3d-mode .board-frame{
+  cursor:grab;
+}
+
+body.kwik-3d-mode .board-frame.kwik-3d-dragging{
+  cursor:grabbing;
+}
+
+body.kwik-3d-mode .board-frame,
+body.kwik-3d-mode .board{
+  touch-action:none;
+}
+
+@media(max-width:760px){
+  body.kwik-3d-mode .board{
+    transform:rotateX(var(--kwik-3d-tilt-x, 7deg)) rotateY(var(--kwik-3d-tilt-y, 0deg)) rotateZ(var(--kwik-3d-tilt-z, -1.1deg)) translateY(-2px);
+  }
+  body.kwik-3d-mode .board-frame::after{
+    bottom:-30px;
+    font-size:.66rem;
+  }
+}
+
+
+/* v0.247: 3D mode is web/desktop only. Mobile keeps the normal flat board. */
+@media(max-width:760px), (pointer:coarse), (hover:none){
+  body.kwik-3d-mode .board-frame{
+    perspective:none !important;
+    filter:none !important;
+    cursor:auto !important;
+  }
+
+  body.kwik-3d-mode .board{
+    transform:none !important;
+    box-shadow:inherit !important;
+  }
+
+  body.kwik-3d-mode .square,
+  body.kwik-3d-mode .piece-holder,
+  body.kwik-3d-mode .piece-holder .unicode-piece.piece,
+  body.kwik-3d-mode .board.kingmaker-mode .km-tile{
+    transform:none !important;
+    filter:none !important;
+  }
+}
+
 </style>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -9455,12 +9690,12 @@ body.km-tutorial-open{
 <div class="board-wrap" id="boardWrap">
 <div aria-label="Chess board with outside coordinates" class="board-frame">
 <div aria-hidden="true" class="outside-ranks">
-<span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+<span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span data-kwik-3d-key="3">3</span><span>2</span><span>1</span>
 </div>
 <div aria-label="Chess board" class="board" id="board"></div>
 <div aria-label="Trashcan" class="draughts-trash" id="draughtsTrash" role="button" tabindex="0">🗑️</div>
 <div aria-hidden="true" class="outside-files">
-<span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span>
+<span>A</span><span>B</span><span>C</span><span data-kwik-3d-key="D">D</span><span>E</span><span>F</span><span>G</span><span>H</span>
 </div>
 </div>
 <div aria-label="Pick up pieces" class="pickup-layer hidden" id="pickupLayer"></div>
@@ -10952,7 +11187,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <p>Sam Cornwell built this. His daughter Olive helped him vibe code it. As chief tester, Olive did a hella lot of work.</p>
 <p>Sam loves chess, although he's not very good. Manages about 1500 elo on Blitz over on TakeTakeTake — follow him. He's no contender but loves getting a good thrashing by a GM and learning new things.</p>
 <p>KWIK CHESS is designed to help people get used to moving the mouse quickly over a chess board. It can also be really useful to keep your brain sharp.</p>
-<p class="easter-version">Version 0.244</p>
+<p class="easter-version">Version 0.249</p>
 </div>
 </div>
 </div>
@@ -10989,7 +11224,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 </div>
 </div>
 <script>
-    const VERSION = "0.244";
+    const VERSION = "0.249";
     const GAME_LENGTH_SECONDS = 30;
 
     function analyticsDeviceType() {
@@ -11522,6 +11757,206 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
           board.appendChild(square);
         });
       });
+    }
+
+    const kwik3DStorageKey = "kwikChess3DModeUnlocked";
+    const kwik3DTiltStorageKey = "kwikChess3DTilt";
+    const kwik3DCode = ["3", "D", "3", "D"];
+    let kwik3DProgress = [];
+    let kwik3DTilt = {x:7, y:0, z:-1.1};
+    let kwik3DDrag = null;
+
+    function clampKwik3DTilt(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function applyKwik3DTilt() {
+      document.documentElement.style.setProperty("--kwik-3d-tilt-x", `${kwik3DTilt.x.toFixed(1)}deg`);
+      document.documentElement.style.setProperty("--kwik-3d-tilt-y", `${kwik3DTilt.y.toFixed(1)}deg`);
+      document.documentElement.style.setProperty("--kwik-3d-tilt-z", `${kwik3DTilt.z.toFixed(1)}deg`);
+      document.body.classList.toggle("kwik-3d-tilt-active", Math.abs(kwik3DTilt.x - 7) > 0.2 || Math.abs(kwik3DTilt.y) > 0.2 || Math.abs(kwik3DTilt.z + 1.1) > 0.2);
+    }
+
+    function saveKwik3DTilt() {
+      try { localStorage.setItem(kwik3DTiltStorageKey, JSON.stringify(kwik3DTilt)); } catch {}
+    }
+
+    function loadKwik3DTilt() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(kwik3DTiltStorageKey) || "null");
+        if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y) && Number.isFinite(saved.z)) {
+          kwik3DTilt = {
+            x:clampKwik3DTilt(saved.x, -2, 28),
+            y:clampKwik3DTilt(saved.y, -18, 18),
+            z:clampKwik3DTilt(saved.z, -8, 8)
+          };
+        }
+      } catch {}
+      applyKwik3DTilt();
+    }
+
+    function resetKwik3DTilt(announce = true) {
+      kwik3DTilt = {x:7, y:0, z:-1.1};
+      applyKwik3DTilt();
+      saveKwik3DTilt();
+      if (announce && messageEl) messageEl.textContent = "3D board tilt reset.";
+    }
+
+    function setKwik3DMode(enabled, announce = false) {
+      const allowed = isKwik3DDesktopCapable();
+      const nextEnabled = Boolean(enabled && allowed);
+
+      document.body.classList.toggle("kwik-3d-mode", nextEnabled);
+
+      if (!nextEnabled) {
+        document.body.classList.remove("kwik-3d-tilt-active");
+        document.documentElement.style.removeProperty("--kwik-3d-tilt-x");
+        document.documentElement.style.removeProperty("--kwik-3d-tilt-y");
+        document.documentElement.style.removeProperty("--kwik-3d-tilt-z");
+        kwik3DDrag = null;
+      }
+
+      try { localStorage.setItem(kwik3DStorageKey, nextEnabled ? "1" : "0"); } catch {}
+
+      if (nextEnabled) {
+        applyKwik3DTilt();
+      }
+
+      if (announce && messageEl) {
+        if (!allowed) {
+          messageEl.textContent = "3D board is web-only.";
+        } else {
+          messageEl.textContent = nextEnabled ? "3D board unlocked. Drag the board to tilt it." : "3D board switched off.";
+        }
+      }
+    }
+
+    function toggleKwik3DModeFromCode() {
+      const currentlyOn = document.body.classList.contains("kwik-3d-mode");
+      setKwik3DMode(!currentlyOn, true);
+    }
+
+
+    function isKwik3DDesktopCapable() {
+      return window.matchMedia("(hover:hover) and (pointer:fine) and (min-width:761px)").matches;
+    }
+
+    function setupKwik3DTiltDrag() {
+      const boardFrame = document.querySelector(".board-frame");
+      if (!boardFrame || !isKwik3DDesktopCapable()) return;
+
+      boardFrame.addEventListener("pointerdown", event => {
+        if (!document.body.classList.contains("kwik-3d-mode")) return;
+
+        kwik3DDrag = {
+          pointerId:event.pointerId,
+          startX:event.clientX,
+          startY:event.clientY,
+          startTilt:{...kwik3DTilt},
+          moved:false
+        };
+
+        boardFrame.classList.add("kwik-3d-dragging");
+        try { boardFrame.setPointerCapture(event.pointerId); } catch {}
+        event.preventDefault();
+      });
+
+      boardFrame.addEventListener("pointermove", event => {
+        if (!kwik3DDrag || kwik3DDrag.pointerId !== event.pointerId) return;
+
+        const dx = event.clientX - kwik3DDrag.startX;
+        const dy = event.clientY - kwik3DDrag.startY;
+        if (Math.abs(dx) + Math.abs(dy) > 3) kwik3DDrag.moved = true;
+
+        kwik3DTilt = {
+          x:clampKwik3DTilt(kwik3DDrag.startTilt.x - dy * 0.13, -2, 28),
+          y:clampKwik3DTilt(kwik3DDrag.startTilt.y + dx * 0.13, -18, 18),
+          z:clampKwik3DTilt(kwik3DDrag.startTilt.z + dx * 0.018, -8, 8)
+        };
+
+        applyKwik3DTilt();
+        event.preventDefault();
+      });
+
+      function finishDrag(event) {
+        if (!kwik3DDrag || kwik3DDrag.pointerId !== event.pointerId) return;
+        boardFrame.classList.remove("kwik-3d-dragging");
+        saveKwik3DTilt();
+
+        // Stop a completed tilt-drag from also making a board move.
+        if (kwik3DDrag.moved) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+
+        kwik3DDrag = null;
+      }
+
+      boardFrame.addEventListener("pointerup", finishDrag);
+      boardFrame.addEventListener("pointercancel", finishDrag);
+
+    }
+
+    function handleKwik3DCodeClick(label, event) {
+      const clicked = (label.dataset.kwik3dKey || label.textContent || "").trim().toUpperCase();
+      if (!clicked) return;
+
+      // Only the 3D easter-egg keys are consumed here.
+      // Other outside-board label codes, especially H H H H H relax play, must pass through.
+      if (!kwik3DCode.includes(clicked)) {
+        kwik3DProgress = [];
+        return;
+      }
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      const expected = kwik3DCode[kwik3DProgress.length];
+
+      if (clicked === expected) {
+        kwik3DProgress.push(clicked);
+        label.classList.add("kwik-3d-code-hit");
+        window.setTimeout(() => label.classList.remove("kwik-3d-code-hit"), 260);
+      } else {
+        kwik3DProgress = clicked === kwik3DCode[0] ? [clicked] : [];
+      }
+
+      if (kwik3DProgress.length === kwik3DCode.length) {
+        kwik3DProgress = [];
+        const shouldEnable = !document.body.classList.contains("kwik-3d-mode");
+        setKwik3DMode(shouldEnable, true);
+      }
+    }
+
+    function setupKwik3DSecret() {
+      loadKwik3DTilt();
+      setupKwik3DTiltDrag();
+
+      const labels = document.querySelectorAll(".outside-ranks span, .outside-files span");
+      labels.forEach(label => {
+        const key = (label.dataset.kwik3dKey || label.textContent || "").trim().toUpperCase();
+        label.dataset.kwik3dKey = key;
+      });
+
+      document.addEventListener("click", event => {
+        const label = event.target.closest?.(".outside-ranks span, .outside-files span");
+        if (!label) return;
+        handleKwik3DCodeClick(label, event);
+      }, true);
+
+      document.addEventListener("pointerdown", event => {
+        const label = event.target.closest?.(".outside-ranks span, .outside-files span");
+        if (!label) return;
+        const clicked = (label.dataset.kwik3dKey || label.textContent || "").trim().toUpperCase();
+        if (!kwik3DCode.includes(clicked)) return;
+        event.stopPropagation();
+      }, true);
+
+      try {
+        if (localStorage.getItem(kwik3DStorageKey) === "1" && isKwik3DDesktopCapable()) {
+          setKwik3DMode(true, false);
+        }
+      } catch {}
     }
 
     function updateThemeButtonSwatch(themeKey, theme) {
@@ -12172,7 +12607,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       sizeBoardToWindow();
     }
 
-    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.244";
+    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.249";
 
     function kmStartComputerMusicFromBuffer(buffer) {
       const ctx = ensureAudioContext();
@@ -18013,6 +18448,12 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
     detectDeviceAndOptimise();
     updateTargetBoxModeClass();
     buildBoard();
+    setupKwik3DSecret();
+    window.addEventListener("resize", () => {
+      if (!isKwik3DDesktopCapable() && document.body.classList.contains("kwik-3d-mode")) {
+        setKwik3DMode(false, false);
+      }
+    });
     setupKingmakerComputerSecret();
     updateKingmakerModeClass();
     loadKingXtremeMode();
@@ -18038,7 +18479,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js?v=0.244").catch(() => {});
+      navigator.serviceWorker.register("./service-worker.js?v=0.249").catch(() => {});
     });
   }
 </script>
