@@ -10855,6 +10855,91 @@ body.beverley-mode-open{
 
 /* v0.271 Beverley's keyboard repeat is throttled in JS so held keys feel natural, not frantic. */
 
+
+/* v0.272 Beverley's Kingmaker: moving pieces stay above board layers while travelling. */
+.app.beverley-inline-active .beverley-board-frame{
+  overflow:visible !important;
+}
+
+.app.beverley-inline-active .beverley-board-frame::after{
+  z-index:0 !important;
+}
+
+.app.beverley-inline-active .beverley-board{
+  overflow:visible !important;
+  isolation:isolate;
+  z-index:4 !important;
+}
+
+.app.beverley-inline-active .beverley-board::after{
+  z-index:0 !important;
+}
+
+.app.beverley-inline-active .beverley-square{
+  position:relative;
+  overflow:visible !important;
+  z-index:1;
+}
+
+.app.beverley-inline-active .beverley-square::before{
+  z-index:0 !important;
+}
+
+.app.beverley-inline-active .beverley-token{
+  position:relative;
+  z-index:3;
+}
+
+.app.beverley-inline-active .beverley-square.beverley-moving-cell{
+  z-index:90 !important;
+}
+
+.app.beverley-inline-active .beverley-token.beverley-moving{
+  z-index:9000 !important;
+  transform:translate3d(0,0,2px) translateY(-1%);
+}
+
+
+/* v0.273 Beverley's Kingmaker: contained sheen and flicker-free travel. */
+.app.beverley-inline-active .beverley-board-frame{
+  overflow:hidden !important;
+}
+
+.app.beverley-inline-active .beverley-board-frame::after{
+  z-index:4 !important;
+  inset:-45% !important;
+  pointer-events:none !important;
+}
+
+@keyframes beverley-sheen{
+  0%, 38%{ transform:translateX(-72%); opacity:0; }
+  45%{ opacity:.30; }
+  58%{ transform:translateX(72%); opacity:.18; }
+  70%, 100%{ transform:translateX(72%); opacity:0; }
+}
+
+.app.beverley-inline-active .beverley-board{
+  overflow:visible !important;
+}
+
+.app.beverley-inline-active .beverley-square{
+  overflow:visible !important;
+}
+
+.app.beverley-inline-active .beverley-square.beverley-moving-cell{
+  z-index:120 !important;
+}
+
+.app.beverley-inline-active .beverley-token.beverley-moving{
+  z-index:12000 !important;
+  pointer-events:none;
+  will-change:transform;
+  backface-visibility:hidden;
+}
+
+
+/* v0.274 Beverley's spawn rule corrected in JS: every real board movement gets one spawn. */
+
 </style>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12502,7 +12587,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <p>Sam Cornwell built this. His daughter Olive helped him vibe code it. As chief tester, Olive did a hella lot of work.</p>
 <p>Sam loves chess, although he's not very good. Manages about 1500 elo on Blitz over on TakeTakeTake — follow him. He's no contender but loves getting a good thrashing by a GM and learning new things.</p>
 <p>KWIK CHESS is designed to help people get used to moving the mouse quickly over a chess board. It can also be really useful to keep your brain sharp.</p>
-<p class="easter-version">Version 0.271</p>
+<p class="easter-version">Version 0.274</p>
 </div>
 </div>
 </div>
@@ -12539,7 +12624,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 </div>
 </div>
 <script>
-    const VERSION = "0.271";
+    const VERSION = "0.274";
     const GAME_LENGTH_SECONDS = 30;
 
     function analyticsDeviceType() {
@@ -13930,7 +14015,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       sizeBoardToWindow();
     }
 
-    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.271";
+    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.274";
 
     function kmStartComputerMusicFromBuffer(buffer) {
       const ctx = ensureAudioContext();
@@ -19932,6 +20017,15 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       return true;
     }
 
+    function beverleyBoardHasFreshMerge(board) {
+      for (let r = 0; r < BEV_SIZE; r++) {
+        for (let c = 0; c < BEV_SIZE; c++) {
+          if (board[r][c]?.merged) return true;
+        }
+      }
+      return false;
+    }
+
     function beverleyMergeSegment(values) {
       const compact = values.filter(Boolean);
       const merged = [];
@@ -20100,49 +20194,75 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
     }
 
     function beverleyAnimateTokenMoves(previousRects) {
+      if (!beverleyBoardEl) return;
+
+      const movers = [];
+
+      if (previousRects && previousRects.size) {
+        const boardRect = beverleyBoardFrameEl?.getBoundingClientRect();
+        const cellSize = boardRect?.width ? Math.max(1, boardRect.width / BEV_SIZE) : 48;
+
+        beverleyBoardEl.querySelectorAll("[data-bev-piece-id]").forEach(token => {
+          const oldRect = previousRects.get(token.dataset.bevPieceId);
+          if (!oldRect) return;
+
+          const newRect = token.getBoundingClientRect();
+          const dx = oldRect.left - newRect.left;
+          const dy = oldRect.top - newRect.top;
+
+          if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+
+          const movingCell = token.closest(".beverley-square");
+          movingCell?.classList.add("beverley-moving-cell");
+          token.classList.add("beverley-moving");
+
+          const travel = Math.hypot(dx, dy);
+          const cellsTravelled = travel / cellSize;
+          const duration = Math.min(1040, Math.max(420, Math.round(290 + cellsTravelled * 62)));
+          const startTransform = `translate3d(${dx}px, ${dy}px, 8px) translateY(-1%)`;
+
+          // Critical: pin the token at its old position immediately, before the next paint.
+          // This prevents the single-frame flash at the final destination before animation starts.
+          token.style.transform = startTransform;
+          token.style.willChange = "transform";
+          token.style.zIndex = "12000";
+
+          movers.push({ token, movingCell, dx, dy, duration, startTransform });
+        });
+      }
+
+      // Spawn animation is separate and only affects genuinely new pieces.
       beverleyAnimateSpawnedTokens();
 
-      if (!previousRects || !previousRects.size || !beverleyBoardEl) return;
+      if (!movers.length) return;
 
-      const boardRect = beverleyBoardFrameEl?.getBoundingClientRect();
-      const cellSize = boardRect?.width ? Math.max(1, boardRect.width / BEV_SIZE) : 48;
+      // Commit the primed transforms, then animate forward on the next frame.
+      void beverleyBoardEl.offsetWidth;
 
-      beverleyBoardEl.querySelectorAll("[data-bev-piece-id]").forEach(token => {
-        const oldRect = previousRects.get(token.dataset.bevPieceId);
-        if (!oldRect) return;
+      window.requestAnimationFrame(() => {
+        movers.forEach(({ token, movingCell, dx, dy, duration, startTransform }) => {
+          const animation = token.animate([
+            { transform:startTransform, offset:0 },
+            { transform:`translate3d(${dx * .82}px, ${dy * .82}px, 8px) translateY(-1%)`, offset:.16 },
+            { transform:`translate3d(${dx * .64}px, ${dy * .64}px, 8px) translateY(-1%)`, offset:.32 },
+            { transform:`translate3d(${dx * .46}px, ${dy * .46}px, 8px) translateY(-1%)`, offset:.50 },
+            { transform:`translate3d(${dx * .28}px, ${dy * .28}px, 8px) translateY(-1%)`, offset:.68 },
+            { transform:`translate3d(${dx * .12}px, ${dy * .12}px, 8px) translateY(-1%)`, offset:.86 },
+            { transform:"translate3d(0, 0, 8px) translateY(-1%)", offset:1 }
+          ], {
+            duration,
+            easing:"cubic-bezier(.18,.72,.20,1)",
+            fill:"both"
+          });
 
-        const newRect = token.getBoundingClientRect();
-        const dx = oldRect.left - newRect.left;
-        const dy = oldRect.top - newRect.top;
-
-        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
-
-        const movingCell = token.closest(".beverley-square");
-        movingCell?.classList.add("beverley-moving-cell");
-        token.classList.add("beverley-moving");
-
-        const travel = Math.hypot(dx, dy);
-        const cellsTravelled = travel / cellSize;
-        const duration = Math.min(980, Math.max(380, Math.round(260 + cellsTravelled * 58)));
-
-        const animation = token.animate([
-          { transform:`translate3d(${dx}px, ${dy}px, 0) translateY(-1%)`, offset:0 },
-          { transform:`translate3d(${dx * .80}px, ${dy * .80}px, 0) translateY(-1%)`, offset:.18 },
-          { transform:`translate3d(${dx * .60}px, ${dy * .60}px, 0) translateY(-1%)`, offset:.36 },
-          { transform:`translate3d(${dx * .40}px, ${dy * .40}px, 0) translateY(-1%)`, offset:.56 },
-          { transform:`translate3d(${dx * .21}px, ${dy * .21}px, 0) translateY(-1%)`, offset:.76 },
-          { transform:`translate3d(${dx * .07}px, ${dy * .07}px, 0) translateY(-1%)`, offset:.92 },
-          { transform:"translate3d(0, 0, 0) translateY(-1%)", offset:1 }
-        ], {
-          duration,
-          easing:"cubic-bezier(.18,.72,.20,1)",
-          fill:"both"
+          animation.addEventListener("finish", () => {
+            token.classList.remove("beverley-moving");
+            movingCell?.classList.remove("beverley-moving-cell");
+            token.style.transform = "";
+            token.style.willChange = "";
+            token.style.zIndex = "";
+          }, {once:true});
         });
-
-        animation.addEventListener("finish", () => {
-          token.classList.remove("beverley-moving");
-          movingCell?.classList.remove("beverley-moving-cell");
-        }, {once:true});
       });
     }
 
@@ -20201,10 +20321,8 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
         }
       }
 
-      window.requestAnimationFrame(() => {
-        updateBeverleyBoardSquareSize();
-        window.requestAnimationFrame(() => beverleyAnimateTokenMoves(previousRects));
-      });
+      updateBeverleyBoardSquareSize();
+      beverleyAnimateTokenMoves(previousRects);
     }
 
 
@@ -20337,6 +20455,8 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
         return false;
       }
 
+      const moveCreatedMerge = beverleyBoardHasFreshMerge(next);
+
       beverleyPreviousState = { board: before, moves: beverleyMoves, nextSpawn: beverleyClonePiece(beverleyNextSpawn) };
       beverleyBoard = next;
       beverleyMoves++;
@@ -20345,7 +20465,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       beverleySaveGameState();
       beverleyRender();
       if (options.pulse !== false) beverleyPulseBoardTilt(direction);
-      beverleyMessageEl.textContent = "Move made.";
+      beverleyMessageEl.textContent = moveCreatedMerge ? "Move and combine made." : "Move made.";
 
       if (!beverleyCanMove()) {
         beverleyRoundOver = true;
@@ -20681,7 +20801,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js?v=0.271").catch(() => {});
+      navigator.serviceWorker.register("./service-worker.js?v=0.274").catch(() => {});
     });
   }
 </script>
