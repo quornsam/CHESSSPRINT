@@ -11177,6 +11177,28 @@ body.beverley-mode-open{
   }
 }
 
+
+/* v0.278 Beverley's Kingmaker: Kingmaker-style game-over sequence. */
+.app.beverley-inline-active .beverley-board-frame .km-bonus-overlay{
+  z-index:80 !important;
+}
+
+.app.beverley-inline-active .beverley-board-frame .km-bonus-main{
+  font-size:clamp(2.1rem, 8.5vmin, 5.2rem);
+}
+
+.app.beverley-inline-active .beverley-board-frame .km-bonus-value{
+  font-size:clamp(2.2rem, 9.2vmin, 5.6rem);
+}
+
+.app.beverley-inline-active .beverley-token.bonus-flash{
+  animation:km-bonus-king-pulse .52s cubic-bezier(.15,1.4,.25,1) both !important;
+}
+
+.app.beverley-inline-active .beverley-token.edge-gold.bonus-flash{
+  animation:km-bonus-edge-pulse .64s cubic-bezier(.15,1.4,.25,1) both !important;
+}
+
 </style>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12834,7 +12856,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <p>Sam Cornwell built this. His daughter Olive helped him vibe code it. As chief tester, Olive did a hella lot of work.</p>
 <p>Sam loves chess, although he's not very good. Manages about 1500 elo on Blitz over on TakeTakeTake — follow him. He's no contender but loves getting a good thrashing by a GM and learning new things.</p>
 <p>KWIK CHESS is designed to help people get used to moving the mouse quickly over a chess board. It can also be really useful to keep your brain sharp.</p>
-<p class="easter-version">Version 0.277</p>
+<p class="easter-version">Version 0.278</p>
 </div>
 </div>
 </div>
@@ -12871,7 +12893,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 </div>
 </div>
 <script>
-    const VERSION = "0.277";
+    const VERSION = "0.278";
     const GAME_LENGTH_SECONDS = 30;
 
     function analyticsDeviceType() {
@@ -14262,7 +14284,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       sizeBoardToWindow();
     }
 
-    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.277";
+    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.278";
 
     function kmStartComputerMusicFromBuffer(buffer) {
       const ctx = ensureAudioContext();
@@ -20223,6 +20245,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       if (beverleyLoadGameState()) {
         beverleyMessageEl.textContent = `Loaded saved ${BEV_SIZE}×${BEV_SIZE} Beverley board.`;
         beverleyRender();
+        if (!beverleyCanMove()) window.setTimeout(beverleyEndGame, 160);
       } else {
         beverleyStartNewGame();
       }
@@ -20307,6 +20330,201 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
         for (const piece of row) if (piece?.type === KM_KING) total++;
       }
       return total;
+    }
+
+    function beverleyKingCells(edgeOnly = false) {
+      const cells = [];
+      for (let r = 0; r < BEV_SIZE; r++) {
+        for (let c = 0; c < BEV_SIZE; c++) {
+          const piece = beverleyBoard[r]?.[c];
+          if (!piece || piece.type !== KM_KING) continue;
+          const edge = r === 0 || c === 0 || r === BEV_SIZE - 1 || c === BEV_SIZE - 1;
+          if (!edgeOnly || edge) cells.push({ r, c, edge, key:`${r}-${c}` });
+        }
+      }
+      return cells;
+    }
+
+    let beverleyBonusHighlightKey = null;
+    let beverleyBonusRunning = false;
+
+    function beverleySetBonusHighlight(cell) {
+      beverleyBonusHighlightKey = cell ? cell.key : null;
+    }
+
+    function beverleyEnsureBonusOverlay() {
+      if (!beverleyBoardFrameEl) return null;
+      let overlay = beverleyBoardFrameEl.querySelector(".km-bonus-overlay");
+      if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.className = "km-bonus-overlay";
+        overlay.setAttribute("aria-hidden", "true");
+        overlay.innerHTML = `<div class="km-bonus-main"></div><div class="km-bonus-value"></div>`;
+        beverleyBoardFrameEl.appendChild(overlay);
+      }
+      return overlay;
+    }
+
+    function beverleyShowBonusOverlay(main = "", value = "", punch = false, dim = false, placement = "center", toneClass = "gold") {
+      const overlay = beverleyEnsureBonusOverlay();
+      if (!overlay) return;
+
+      const mainEl = overlay.querySelector(".km-bonus-main");
+      const valueEl = overlay.querySelector(".km-bonus-value");
+
+      if (String(main).includes("<")) mainEl.innerHTML = main || "";
+      else mainEl.textContent = main || "";
+
+      valueEl.textContent = value || "";
+      overlay.classList.add("show");
+      overlay.classList.toggle("dim", Boolean(dim));
+      overlay.classList.toggle("counter", placement === "counter");
+      overlay.classList.toggle("board-jammed-sequence", placement === "boardjammed");
+      overlay.classList.toggle("danger", toneClass === "danger");
+      overlay.classList.remove("punch", "fade-away");
+
+      if (punch) {
+        void overlay.offsetWidth;
+        overlay.classList.add("punch");
+      }
+    }
+
+    function beverleyHideBonusOverlay() {
+      const overlay = beverleyEnsureBonusOverlay();
+      if (!overlay) return;
+      overlay.classList.remove("show", "dim", "punch", "counter", "danger", "board-jammed-sequence", "fade-away");
+      overlay.querySelector(".km-bonus-main").textContent = "";
+      overlay.querySelector(".km-bonus-value").textContent = "";
+    }
+
+    async function beverleyTallyFinalScore(finalTotal, duration = 1150) {
+      modalScore.textContent = "0";
+      modalScore.classList.remove("km-final-flash");
+      kmPlayScoreWhizzSound();
+      const startTimeMs = performance.now();
+
+      while (true) {
+        const elapsed = performance.now() - startTimeMs;
+        const t = Math.min(1, elapsed / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const value = Math.round(finalTotal * eased);
+        modalScore.textContent = String(value);
+        beverleyScoreEl.textContent = String(value);
+        if (t >= 1) break;
+        await kmSleep(32);
+      }
+
+      modalScore.textContent = String(finalTotal);
+      beverleyScoreEl.textContent = String(finalTotal);
+      modalScore.classList.add("km-final-flash");
+      kmBonusTickSound(500);
+      await kmSleep(780);
+    }
+
+    async function beverleyEndGame() {
+      if (beverleyBonusRunning || beverleyRoundOver) return;
+
+      beverleyBonusRunning = true;
+      beverleyRoundOver = true;
+      beverleySelectedCell = null;
+      beverleyClearHoldTilt();
+      beverleySetFullscreenClass(false);
+
+      const baseScore = beverleyTotalScore();
+      const middleKings = beverleyKingCells(false);
+      const edgeKings = beverleyKingCells(true);
+      const middleBonus = middleKings.length * 500;
+      const edgeBonus = edgeKings.length * 1000;
+      const finalScore = baseScore + middleBonus + edgeBonus;
+
+      hideResultModal();
+      modalBox.classList.remove("km-fireworks", "km-fireworks-ended");
+      beverleyMessageEl.textContent = "";
+      beverleyScoreEl.textContent = String(baseScore);
+
+      kmPlayGameEndErrorSound();
+      await kmSleep(1000);
+
+      beverleyShowBonusOverlay("BOARD JAMMED", "", true, false, "boardjammed", "danger");
+      await kmSleep(1350);
+
+      beverleyShowBonusOverlay(`<div class="km-bonus-stack"><span class="line primary">BOARD JAMMED</span><span class="line secondary">GAME OVER</span></div>`, "", false, false, "boardjammed", "danger");
+      kmPlayGameOverSound();
+      await kmSleep(1700);
+      beverleyHideBonusOverlay();
+      await kmSleep(320);
+
+      beverleyShowBonusOverlay("BONUS", "", true, false, "center");
+      await kmSleep(1700);
+      beverleyHideBonusOverlay();
+      await kmSleep(260);
+
+      beverleyShowBonusOverlay("MIDDLE KINGS", "+0", true, false, "counter");
+      await kmSleep(600);
+      for (let i = 0; i < middleKings.length; i++) {
+        beverleySetBonusHighlight(middleKings[i]);
+        beverleyRender();
+        const running = (i + 1) * 500;
+        beverleyShowBonusOverlay("MIDDLE KINGS", `+${running}`, false, false, "counter");
+        kmBonusTickSound(500);
+        await kmSleep(620);
+      }
+
+      beverleyBonusHighlightKey = null;
+      beverleyRender();
+      await kmSleep(950);
+
+      beverleyShowBonusOverlay("EDGE KINGS", "+0", true, false, "counter");
+      await kmSleep(700);
+      for (let i = 0; i < edgeKings.length; i++) {
+        beverleySetBonusHighlight(edgeKings[i]);
+        beverleyRender();
+        const running = (i + 1) * 1000;
+        beverleyShowBonusOverlay("EDGE KINGS", `+${running}`, false, false, "counter");
+        kmBonusTickSound(1000);
+        await kmSleep(760);
+      }
+
+      beverleyBonusHighlightKey = null;
+      beverleyRender();
+
+      await kmSleep(1425);
+      beverleyShowBonusOverlay("EDGE KINGS", `+${edgeBonus}`, false, false, "counter");
+      await kmSleep(340);
+      beverleyEnsureBonusOverlay()?.classList.add("dim");
+      await kmSleep(675);
+      beverleyEnsureBonusOverlay()?.classList.add("fade-away");
+      await kmSleep(1310);
+      beverleyHideBonusOverlay();
+      await kmSleep(165);
+
+      modalBox.classList.remove("draughts-result", "km-fireworks-ended");
+      modalBox.classList.add("km-fireworks");
+      modalTitle.textContent = "FINAL SCORE";
+      modalScore.textContent = "0";
+      modalScore.classList.remove("km-final-flash");
+      modalRank.textContent = "Beverley’s Kingmaker final score";
+      modalNote.innerHTML = `<div class="km-final-score-wrap">
+        <div class="km-final-row"><span>Board score</span><strong>${baseScore}</strong></div>
+        <div class="km-final-row bonus"><span>Middle king bonus</span><strong>+${middleBonus}</strong></div>
+        <div class="km-final-row edge"><span>Edge king bonus</span><strong>+${edgeBonus}</strong></div>
+      </div>`;
+
+      resetModalPosition();
+      resultModal.classList.add("show");
+      beverleyScoreEl.textContent = "0";
+
+      await kmSleep(240);
+      await beverleyTallyFinalScore(finalScore);
+      kmPlayFireworksSound();
+
+      setTimeout(() => {
+        modalBox.classList.remove("km-fireworks");
+        modalBox.classList.add("km-fireworks-ended");
+      }, 3200);
+
+      beverleySaveGameState();
+      updateMobileGameActionButtons();
     }
 
     function beverleySameMergeable(a, b) {
@@ -20596,6 +20814,8 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
           if (piece) {
             const token = document.createElement("span");
             token.className = `beverley-token ${piece.type === KM_KING ? "gold-tile" : `${piece.side}-tile`}`;
+            if (piece.type === KM_KING && (r === 0 || c === 0 || r === BEV_SIZE - 1 || c === BEV_SIZE - 1)) token.classList.add("edge-gold");
+            if (piece.type === KM_KING && beverleyBonusHighlightKey === `${r}-${c}`) token.classList.add("bonus-flash");
             token.dataset.bevPieceId = piece.id;
             if (piece.merged) token.classList.add("merged-tile");
             if (piece.spawned) {
@@ -20708,6 +20928,8 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
         beverleyPieceIdCounter = Number.isFinite(payload.pieceIdCounter) ? Math.max(1, payload.pieceIdCounter) : beverleyPieceIdCounter;
         beverleySelectedCell = null;
         beverleyRoundOver = false;
+        beverleyBonusRunning = false;
+        beverleyBonusHighlightKey = null;
         return true;
       } catch {
         return false;
@@ -20721,6 +20943,9 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       beverleyPreviousState = null;
       beverleySelectedCell = null;
       beverleyRoundOver = false;
+      beverleyBonusRunning = false;
+      beverleyBonusHighlightKey = null;
+      beverleyHideBonusOverlay();
       beverleyNextSpawn = beverleyRandomSpawnPiece();
 
       for (let i = 0; i < beverleyInitialSpawnCount(); i++) beverleySpawnNextPiece();
@@ -20782,11 +21007,13 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       } else {
         beverleyRender();
       }
+      if (beverleyBoard.length && !beverleyCanMove()) window.setTimeout(beverleyEndGame, 180);
       window.requestAnimationFrame(updateBeverleyBoardSquareSize);
     }
 
     function beverleyCloseMode() {
       beverleySetFullscreenClass(false);
+      beverleyHideBonusOverlay();
       beverleyModeEl?.classList.remove("show");
       beverleyModeEl?.setAttribute("aria-hidden", "true");
       beverleyAppEl?.classList.remove("beverley-inline-active");
@@ -20819,8 +21046,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       beverleyMessageEl.textContent = moveCreatedMerge ? "Move and combine made." : "Move made.";
 
       if (!beverleyCanMove()) {
-        beverleyRoundOver = true;
-        beverleyMessageEl.textContent = `Board jammed. Final score: ${beverleyTotalScore()}`;
+        beverleyEndGame();
       }
 
       return true;
@@ -20907,8 +21133,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       beverleyMessageEl.textContent = "Chess merge made.";
 
       if (!beverleyCanMove()) {
-        beverleyRoundOver = true;
-        beverleyMessageEl.textContent = `Board jammed. Final score: ${beverleyTotalScore()}`;
+        beverleyEndGame();
       }
     }
 
@@ -21168,7 +21393,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js?v=0.277").catch(() => {});
+      navigator.serviceWorker.register("./service-worker.js?v=0.278").catch(() => {});
     });
   }
 </script>
