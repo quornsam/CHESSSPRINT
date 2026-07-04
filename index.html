@@ -9772,8 +9772,8 @@ body.beverley-mode-open{
   height:100%;
   aspect-ratio:1 / 1;
   display:grid;
-  grid-template-columns:repeat(12, minmax(0, 1fr));
-  grid-template-rows:repeat(12, minmax(0, 1fr));
+  grid-template-columns:repeat(var(--bev-grid-size, 12), minmax(0, 1fr));
+  grid-template-rows:repeat(var(--bev-grid-size, 12), minmax(0, 1fr));
   border:2px solid rgba(20,24,30,.72);
   border-radius:17px;
   overflow:hidden;
@@ -10940,6 +10940,243 @@ body.beverley-mode-open{
 
 /* v0.274 Beverley's spawn rule corrected in JS: every real board movement gets one spawn. */
 
+
+/* v0.275 Beverley's Kingmaker board-size sliding toggle. */
+.beverley-size-toggle{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:5px 7px;
+  border:1px solid rgba(235,242,255,.14);
+  border-radius:999px;
+  background:linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.025));
+  color:#dbe5f5;
+  font-size:.72rem;
+  font-weight:1000;
+  white-space:nowrap;
+  user-select:none;
+}
+
+.beverley-size-switch{
+  position:relative;
+  display:inline-flex;
+  width:48px;
+  height:26px;
+  cursor:pointer;
+}
+
+.beverley-size-switch input{
+  position:absolute;
+  opacity:0;
+  pointer-events:none;
+}
+
+.beverley-size-slider{
+  position:absolute;
+  inset:0;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.24);
+  background:linear-gradient(180deg, rgba(6,9,14,.76), rgba(255,255,255,.08));
+  box-shadow:inset 0 1px 4px rgba(0,0,0,.42);
+}
+
+.beverley-size-slider::after{
+  content:"";
+  position:absolute;
+  top:3px;
+  left:3px;
+  width:18px;
+  height:18px;
+  border-radius:999px;
+  background:linear-gradient(145deg, #f7fbff, #aab5c2);
+  box-shadow:0 2px 5px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.78);
+  transition:transform 160ms cubic-bezier(.18,.84,.24,1);
+}
+
+.beverley-size-switch input:checked + .beverley-size-slider::after{
+  transform:translateX(22px);
+}
+
+.beverley-size-switch input:focus-visible + .beverley-size-slider{
+  outline:3px solid rgba(255,255,255,.5);
+  outline-offset:3px;
+}
+
+@media(max-width:899px), (pointer:coarse), (hover:none){
+  .app.beverley-inline-active .beverley-header{
+    flex-wrap:wrap;
+    gap:6px !important;
+  }
+
+  .app.beverley-inline-active .beverley-size-toggle{
+    order:3;
+    width:100%;
+    justify-content:center;
+    padding:4px 7px;
+    font-size:.68rem;
+  }
+
+  .app.beverley-inline-active .beverley-size-switch{
+    width:46px;
+    height:24px;
+  }
+
+  .app.beverley-inline-active .beverley-size-slider::after{
+    width:16px;
+    height:16px;
+  }
+
+  .app.beverley-inline-active .beverley-size-switch input:checked + .beverley-size-slider::after{
+    transform:translateX(22px);
+  }
+}
+
+
+/* v0.276 Beverley's Kingmaker desktop fullscreen board mode. */
+.beverley-exit-fullscreen-btn{
+  display:none !important;
+}
+
+@media(min-width:900px) and (hover:hover) and (pointer:fine){
+  .app.beverley-inline-active .beverley-fullscreen-btn{
+    display:inline-flex;
+  }
+
+  body.beverley-fullscreen-active{
+    overflow:hidden !important;
+  }
+
+  body.beverley-fullscreen-active .app.beverley-inline-active{
+    min-height:100dvh !important;
+    height:100dvh !important;
+    max-height:100dvh !important;
+    overflow:hidden !important;
+    padding:0 !important;
+  }
+
+  body.beverley-fullscreen-active .app.beverley-inline-active .main-panel{
+    position:fixed !important;
+    inset:0 !important;
+    width:100vw !important;
+    height:100dvh !important;
+    max-width:none !important;
+    max-height:none !important;
+    padding:0 !important;
+    margin:0 !important;
+    border:0 !important;
+    border-radius:0 !important;
+    background:radial-gradient(circle at center, rgba(22,27,36,.98), rgba(5,7,11,1)) !important;
+    z-index:9999 !important;
+  }
+
+  body.beverley-fullscreen-active .app.beverley-inline-active .beverley-inline{
+    display:grid !important;
+    grid-template-columns:1fr !important;
+    grid-template-rows:1fr !important;
+    grid-template-areas:"board" !important;
+    width:100vw !important;
+    height:100dvh !important;
+    max-width:none !important;
+    max-height:none !important;
+    padding:0 !important;
+    margin:0 !important;
+    gap:0 !important;
+    align-items:center !important;
+    justify-items:center !important;
+    background:transparent !important;
+  }
+
+  body.beverley-fullscreen-active .app.beverley-inline-active .beverley-header,
+  body.beverley-fullscreen-active .app.beverley-inline-active .beverley-stats,
+  body.beverley-fullscreen-active .app.beverley-inline-active .beverley-message{
+    display:none !important;
+  }
+
+  body.beverley-fullscreen-active .app.beverley-inline-active .beverley-board-shell{
+    grid-area:board !important;
+    width:100vw !important;
+    height:100dvh !important;
+    max-width:none !important;
+    max-height:none !important;
+    min-height:0 !important;
+    padding:clamp(8px, 1.5vmin, 18px) !important;
+    margin:0 !important;
+    display:grid !important;
+    place-items:center !important;
+    overflow:hidden !important;
+  }
+
+  body.beverley-fullscreen-active .app.beverley-inline-active .beverley-board-frame{
+    width:min(calc(100vw - 24px), calc(100dvh - 24px)) !important;
+    height:min(calc(100vw - 24px), calc(100dvh - 24px)) !important;
+    max-width:none !important;
+    max-height:none !important;
+    border-radius:clamp(10px, 1.7vmin, 24px) !important;
+  }
+
+  body.beverley-fullscreen-active .app.beverley-inline-active .beverley-exit-fullscreen-btn{
+    display:inline-flex !important;
+    position:fixed !important;
+    top:14px !important;
+    right:14px !important;
+    z-index:10020 !important;
+    padding:9px 12px !important;
+    border-radius:999px !important;
+    border:1px solid rgba(255,255,255,.24) !important;
+    background:rgba(10,13,19,.72) !important;
+    color:#f1f5ff !important;
+    font-weight:1000 !important;
+    backdrop-filter:blur(10px) !important;
+  }
+}
+
+@media(max-width:899px), (pointer:coarse), (hover:none){
+  .beverley-fullscreen-btn,
+  .beverley-exit-fullscreen-btn{
+    display:none !important;
+  }
+}
+
+
+/* v0.277 Beverley's Big Board polish: button alignment and larger pieces. */
+.app.beverley-inline-active .beverley-fullscreen-btn{
+  align-items:center !important;
+  justify-content:center !important;
+  min-height:34px !important;
+  padding:7px 12px !important;
+  line-height:1 !important;
+  white-space:nowrap !important;
+  text-align:center !important;
+  vertical-align:middle !important;
+}
+
+@media(min-width:900px) and (hover:hover) and (pointer:fine){
+  body.beverley-fullscreen-active .app.beverley-inline-active .beverley-token{
+    width:98.5% !important;
+    height:98.5% !important;
+    max-width:98.5% !important;
+    max-height:98.5% !important;
+    transform:translateY(-1%) scale(1.035);
+  }
+
+  body.beverley-fullscreen-active .app.beverley-inline-active .beverley-glyph{
+    font-size:clamp(2rem, 6.9vmin, 6.2rem) !important;
+    line-height:1 !important;
+  }
+
+  body.beverley-fullscreen-active .app.beverley-inline-active[data-beverley-size="12"] .beverley-glyph{
+    font-size:clamp(1.65rem, 5.55vmin, 4.9rem) !important;
+  }
+
+  body.beverley-fullscreen-active .app.beverley-inline-active[data-beverley-size="9"] .beverley-glyph{
+    font-size:clamp(2.1rem, 7.2vmin, 6.6rem) !important;
+  }
+
+  body.beverley-fullscreen-active .app.beverley-inline-active .beverley-token.spawned-tile{
+    transform:translateY(-1%) scale(1.035);
+  }
+}
+
 </style>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11072,8 +11309,18 @@ body.beverley-mode-open{
       <div class="beverley-kicker">secret mode</div>
       <h2 id="beverleyTitle">Beverley’s Kingmaker</h2>
     </div>
+    <div class="beverley-size-toggle" aria-label="Beverley board size" role="group">
+      <span>9×9</span>
+      <label class="beverley-size-switch">
+        <input id="beverleySizeToggle" type="checkbox" checked aria-label="Toggle Beverley board size between 9 by 9 and 12 by 12" />
+        <span class="beverley-size-slider" aria-hidden="true"></span>
+      </label>
+      <span>12×12</span>
+    </div>
     <div class="beverley-actions">
       <button id="beverleyNewBtn" type="button">New</button>
+      <button id="beverleyFullscreenBtn" class="beverley-fullscreen-btn" type="button">Big board</button>
+      <button id="beverleyExitFullscreenBtn" class="beverley-exit-fullscreen-btn" type="button" aria-label="Exit Beverley fullscreen">Exit</button>
       <button id="beverleyCloseBtn" type="button" aria-label="Close Beverley’s Kingmaker">×</button>
     </div>
   </div>
@@ -11087,11 +11334,11 @@ body.beverley-mode-open{
 
   <div class="beverley-board-shell">
     <div class="beverley-board-frame">
-      <div class="beverley-board" id="beverleyBoard" aria-label="12 by 12 Beverley Kingmaker board"></div>
+      <div class="beverley-board" id="beverleyBoard" aria-label="Beverley Kingmaker board"></div>
     </div>
   </div>
 
-  <div class="beverley-message" id="beverleyMessage">12×12 Kingmaker. Random spawns can be pawns, knights, or bishops.</div>
+  <div class="beverley-message" id="beverleyMessage">Choose 9×9 or 12×12. Random spawns can be pawns, knights, or bishops.</div>
 
   <div class="beverley-controls" aria-label="Beverley’s Kingmaker move controls">
     <button class="bev-up" data-bev-dir="up" type="button">↑</button>
@@ -12587,7 +12834,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <p>Sam Cornwell built this. His daughter Olive helped him vibe code it. As chief tester, Olive did a hella lot of work.</p>
 <p>Sam loves chess, although he's not very good. Manages about 1500 elo on Blitz over on TakeTakeTake — follow him. He's no contender but loves getting a good thrashing by a GM and learning new things.</p>
 <p>KWIK CHESS is designed to help people get used to moving the mouse quickly over a chess board. It can also be really useful to keep your brain sharp.</p>
-<p class="easter-version">Version 0.274</p>
+<p class="easter-version">Version 0.277</p>
 </div>
 </div>
 </div>
@@ -12624,7 +12871,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 </div>
 </div>
 <script>
-    const VERSION = "0.274";
+    const VERSION = "0.277";
     const GAME_LENGTH_SECONDS = 30;
 
     function analyticsDeviceType() {
@@ -14015,7 +14262,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       sizeBoardToWindow();
     }
 
-    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.274";
+    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.277";
 
     function kmStartComputerMusicFromBuffer(buffer) {
       const ctx = ensureAudioContext();
@@ -19894,9 +20141,11 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
     updateTargetBoxModeClass();
     buildBoard();
 
-    const BEV_SIZE = 12;
+    const BEV_ALLOWED_SIZES = [9, 12];
     const beverleyStorageKey = beverleyModeUnlockStorageKey;
     const beverleyGameStateStorageKey = "kwikChessBeverleyGameState";
+    const beverleyBoardSizeStorageKey = "kwikChessBeverleyBoardSize";
+    let BEV_SIZE = Number(localStorage.getItem(beverleyBoardSizeStorageKey)) === 9 ? 9 : 12;
     let beverleyBoard = [];
     let beverleyPieceIdCounter = 1;
     let beverleyMoves = 0;
@@ -19916,9 +20165,69 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
     const beverleyKingsEl = document.getElementById("beverleyKings");
     const beverleyNextEl = document.getElementById("beverleyNext");
     const beverleyMessageEl = document.getElementById("beverleyMessage");
+    const beverleySizeToggleEl = document.getElementById("beverleySizeToggle");
+    const beverleyFullscreenBtn = document.getElementById("beverleyFullscreenBtn");
+    const beverleyExitFullscreenBtn = document.getElementById("beverleyExitFullscreenBtn");
 
     function beverleyEmptyBoard() {
       return Array.from({length:BEV_SIZE}, () => Array.from({length:BEV_SIZE}, () => null));
+    }
+
+    function beverleyInitialSpawnCount() {
+      return BEV_SIZE === 9 ? 5 : 7;
+    }
+
+    function beverleyStateKeyForSize(size = BEV_SIZE) {
+      return `${beverleyGameStateStorageKey}-${size}`;
+    }
+
+    function beverleyUpdateSizeToggle() {
+      if (beverleySizeToggleEl) {
+        beverleySizeToggleEl.checked = BEV_SIZE === 12;
+      }
+      if (beverleyBoardEl) {
+        beverleyBoardEl.style.setProperty("--bev-grid-size", String(BEV_SIZE));
+        beverleyBoardEl.setAttribute("aria-label", `${BEV_SIZE} by ${BEV_SIZE} Beverley Kingmaker board`);
+      }
+      if (beverleyModeEl) {
+        beverleyModeEl.dataset.beverleySize = String(BEV_SIZE);
+      }
+    }
+
+    function beverleyPersistBoardSize() {
+      try { localStorage.setItem(beverleyBoardSizeStorageKey, String(BEV_SIZE)); } catch {}
+    }
+
+    function beverleySetBoardSize(size) {
+      const nextSize = Number(size) === 9 ? 9 : 12;
+      if (!BEV_ALLOWED_SIZES.includes(nextSize)) return;
+
+      if (nextSize === BEV_SIZE) {
+        beverleyUpdateSizeToggle();
+        updateBeverleyBoardSquareSize();
+        return;
+      }
+
+      if (beverleyBoard.length) beverleySaveGameState();
+
+      BEV_SIZE = nextSize;
+      beverleyPersistBoardSize();
+      beverleyUpdateSizeToggle();
+
+      beverleyBoard = [];
+      beverleyPreviousState = null;
+      beverleySelectedCell = null;
+      beverleyRoundOver = false;
+      beverleyNextSpawn = null;
+
+      if (beverleyLoadGameState()) {
+        beverleyMessageEl.textContent = `Loaded saved ${BEV_SIZE}×${BEV_SIZE} Beverley board.`;
+        beverleyRender();
+      } else {
+        beverleyStartNewGame();
+      }
+
+      updateBeverleyBoardSquareSize();
     }
 
     function beverleyMakePiece(side, type, merged = false, id = null, spawned = false) {
@@ -20268,6 +20577,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 
     function beverleyRender() {
       if (!beverleyBoardEl) return;
+      beverleyUpdateSizeToggle();
       const previousRects = beverleyCaptureTokenRects();
       beverleyBoardEl.innerHTML = "";
       for (let r = 0; r < BEV_SIZE; r++) {
@@ -20369,7 +20679,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
           next:beverleySerialisePiece(beverleyNextSpawn),
           pieceIdCounter:beverleyPieceIdCounter
         };
-        localStorage.setItem(beverleyGameStateStorageKey, JSON.stringify(payload));
+        localStorage.setItem(beverleyStateKeyForSize(BEV_SIZE), JSON.stringify(payload));
       } catch {}
     }
 
@@ -20380,7 +20690,11 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 
     function beverleyLoadGameState() {
       try {
-        const raw = localStorage.getItem(beverleyGameStateStorageKey);
+        let raw = localStorage.getItem(beverleyStateKeyForSize(BEV_SIZE));
+
+        // Legacy fallback for saves made before the board-size toggle existed.
+        if (!raw && BEV_SIZE === 12) raw = localStorage.getItem(beverleyGameStateStorageKey);
+
         if (!raw) return false;
         const payload = JSON.parse(raw);
         if (!payload || payload.version !== 1 || payload.size !== BEV_SIZE || !Array.isArray(payload.board)) return false;
@@ -20409,11 +20723,46 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       beverleyRoundOver = false;
       beverleyNextSpawn = beverleyRandomSpawnPiece();
 
-      for (let i = 0; i < 7; i++) beverleySpawnNextPiece();
+      for (let i = 0; i < beverleyInitialSpawnCount(); i++) beverleySpawnNextPiece();
 
-      beverleyMessageEl.textContent = "Beverley’s Kingmaker. 12×12 silver-and-black Kingmaker. Random spawns can be pawns, knights, or bishops.";
+      beverleyMessageEl.textContent = `Beverley’s Kingmaker. ${BEV_SIZE}×${BEV_SIZE} board. Random spawns can be pawns, knights, or bishops.`;
       beverleySaveGameState();
       beverleyRender();
+    }
+
+    function isBeverleyFullscreenCapable() {
+      return window.matchMedia("(min-width:900px) and (hover:hover) and (pointer:fine)").matches;
+    }
+
+    function beverleySetFullscreenClass(enabled) {
+      document.body.classList.toggle("beverley-fullscreen-active", Boolean(enabled));
+      updateBeverleyBoardSquareSize();
+    }
+
+    async function beverleyEnterFullscreen() {
+      if (!isBeverleyFullscreenCapable() || !beverleyModeEl) return;
+
+      beverleySetFullscreenClass(true);
+
+      try {
+        if (!document.fullscreenElement && beverleyModeEl.requestFullscreen) {
+          await beverleyModeEl.requestFullscreen();
+        }
+      } catch {}
+
+      window.requestAnimationFrame(updateBeverleyBoardSquareSize);
+    }
+
+    async function beverleyExitFullscreen() {
+      beverleySetFullscreenClass(false);
+
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        }
+      } catch {}
+
+      window.requestAnimationFrame(updateBeverleyBoardSquareSize);
     }
 
     function beverleyOpenMode() {
@@ -20423,6 +20772,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       beverleyAppEl?.classList.add("beverley-inline-active");
       document.body.classList.add("beverley-mode-open");
       beverleyOpen = true;
+      beverleyUpdateSizeToggle();
       setupBeverleyBoardSizer();
       window.requestAnimationFrame(updateBeverleyBoardSquareSize);
       // v0.263: the secret mode button is not persistent, but Beverley’s board position is.
@@ -20436,6 +20786,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
     }
 
     function beverleyCloseMode() {
+      beverleySetFullscreenClass(false);
       beverleyModeEl?.classList.remove("show");
       beverleyModeEl?.setAttribute("aria-hidden", "true");
       beverleyAppEl?.classList.remove("beverley-inline-active");
@@ -20584,6 +20935,18 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
     function beverleySetupControls() {
       document.getElementById("beverleyCloseBtn")?.addEventListener("click", () => setMode("kingmaker"));
       document.getElementById("beverleyNewBtn")?.addEventListener("click", beverleyStartNewGame);
+      beverleySizeToggleEl?.addEventListener("change", () => {
+        beverleySetBoardSize(beverleySizeToggleEl.checked ? 12 : 9);
+      });
+      beverleyFullscreenBtn?.addEventListener("click", beverleyEnterFullscreen);
+      beverleyExitFullscreenBtn?.addEventListener("click", beverleyExitFullscreen);
+      document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement) beverleySetFullscreenClass(false);
+      });
+      window.addEventListener("resize", () => {
+        if (!isBeverleyFullscreenCapable()) beverleySetFullscreenClass(false);
+      });
+      beverleyUpdateSizeToggle();
       document.querySelectorAll("[data-bev-dir]").forEach(button => {
         button.addEventListener("click", () => beverleyMove(button.dataset.bevDir));
       });
@@ -20673,7 +21036,11 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
         const direction = beverleyKeyboardDirections[event.key];
 
         if (event.key === "Escape") {
-          setMode("kingmaker");
+          if (document.body.classList.contains("beverley-fullscreen-active") || document.fullscreenElement) {
+            beverleyExitFullscreen();
+          } else {
+            setMode("kingmaker");
+          }
           event.preventDefault();
           return;
         }
@@ -20801,7 +21168,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js?v=0.274").catch(() => {});
+      navigator.serviceWorker.register("./service-worker.js?v=0.277").catch(() => {});
     });
   }
 </script>
