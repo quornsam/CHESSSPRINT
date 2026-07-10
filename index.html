@@ -11199,6 +11199,98 @@ body.beverley-mode-open{
   animation:km-bonus-edge-pulse .64s cubic-bezier(.15,1.4,.25,1) both !important;
 }
 
+
+/* v0.279 KINGMAKER 2048 full-gold row/column clear rule. */
+body.mode-kingmaker .outside-ranks span.km-line-clear-ready,
+body.mode-kingmaker .outside-files span.km-line-clear-ready{
+  color:#68ff9d !important;
+  background:rgba(45, 255, 123, .16);
+  box-shadow:
+    0 0 0 1px rgba(91,255,155,.55),
+    0 0 10px rgba(74,255,142,.62),
+    0 0 22px rgba(74,255,142,.35);
+  text-shadow:
+    0 0 5px rgba(91,255,155,.9),
+    0 0 14px rgba(91,255,155,.72);
+  cursor:pointer;
+  animation:km-line-label-glow 1.25s ease-in-out infinite alternate;
+}
+
+body.mode-kingmaker .outside-ranks span.km-line-clear-active,
+body.mode-kingmaker .outside-files span.km-line-clear-active{
+  color:#06130a !important;
+  background:#64ff9c !important;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.7),
+    0 0 16px rgba(91,255,155,.9),
+    0 0 30px rgba(91,255,155,.58) !important;
+  animation:none !important;
+}
+
+@keyframes km-line-label-glow{
+  from{ filter:brightness(.94); transform:scale(1); }
+  to{ filter:brightness(1.18); transform:scale(1.055); }
+}
+
+body.mode-kingmaker .square.km-line-clearing{
+  z-index:30;
+}
+
+body.mode-kingmaker .square.km-line-clearing::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:
+    radial-gradient(circle at center, rgba(105,255,164,.45), rgba(105,255,164,.12) 42%, transparent 70%);
+  animation:km-line-ripple .58s cubic-bezier(.14,.84,.26,1) both;
+  animation-delay:var(--km-line-clear-delay, 0ms);
+  pointer-events:none;
+  z-index:45;
+}
+
+body.mode-kingmaker .square.km-line-clearing .km-tile{
+  animation:km-line-king-explode .64s cubic-bezier(.15,.95,.28,1) both !important;
+  animation-delay:var(--km-line-clear-delay, 0ms) !important;
+  z-index:55;
+}
+
+@keyframes km-line-ripple{
+  0%{ opacity:0; transform:scale(.42); }
+  34%{ opacity:1; transform:scale(1.04); }
+  100%{ opacity:0; transform:scale(1.34); }
+}
+
+@keyframes km-line-king-explode{
+  0%{
+    opacity:1;
+    transform:translateY(-1%) scale(1);
+    filter:brightness(1);
+  }
+  28%{
+    opacity:1;
+    transform:translateY(-1%) scale(1.18);
+    filter:brightness(1.45) saturate(1.25);
+  }
+  58%{
+    opacity:.78;
+    transform:translateY(-1%) scale(.78) rotate(5deg);
+    filter:brightness(1.65) blur(.4px);
+  }
+  100%{
+    opacity:0;
+    transform:translateY(-1%) scale(.18) rotate(14deg);
+    filter:brightness(2.1) blur(2.4px);
+  }
+}
+
+body.mode-kingmaker .square.km-line-clear-flash{
+  box-shadow:
+    inset 0 0 0 2px rgba(93,255,152,.82),
+    0 0 18px rgba(93,255,152,.42) !important;
+}
+
+
 </style>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12856,7 +12948,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <p>Sam Cornwell built this. His daughter Olive helped him vibe code it. As chief tester, Olive did a hella lot of work.</p>
 <p>Sam loves chess, although he's not very good. Manages about 1500 elo on Blitz over on TakeTakeTake — follow him. He's no contender but loves getting a good thrashing by a GM and learning new things.</p>
 <p>KWIK CHESS is designed to help people get used to moving the mouse quickly over a chess board. It can also be really useful to keep your brain sharp.</p>
-<p class="easter-version">Version 0.278</p>
+<p class="easter-version">Version 0.281</p>
 </div>
 </div>
 </div>
@@ -12893,7 +12985,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 </div>
 </div>
 <script>
-    const VERSION = "0.278";
+    const VERSION = "0.281";
     const GAME_LENGTH_SECONDS = 30;
 
     function analyticsDeviceType() {
@@ -13342,6 +13434,8 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
     let kingmakerChessMode = true;
     let kmChessSelectedCell = null;
     let kmNearCompleteTestMode = false;
+    let kmLineClearBonus = 0;
+    let kmLineClearRunning = false;
     let oddOneOutRainbow = false;
     let leaderboardExpandedGroups = new Set();
     let kingFinderGuessStartedAt = 0;
@@ -13699,7 +13793,12 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       board.querySelectorAll(".square").forEach(square => {
         square.style.removeProperty("background");
         square.style.removeProperty("box-shadow");
-        square.classList.remove("bonus-flash");
+        square.style.removeProperty("--km-line-clear-delay");
+        square.classList.remove("bonus-flash", "km-line-clearing", "km-line-clear-flash");
+      });
+      document.querySelectorAll(".outside-ranks span, .outside-files span").forEach(label => {
+        label.classList.remove("km-line-clear-ready", "km-line-clear-active");
+        label.removeAttribute("title");
       });
     }
 
@@ -13772,6 +13871,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
           board: kmBoard.map(row => row.map(kmProgressPiece)),
           moves: kmMoves,
           nextSpawn: kmProgressPiece(kmNextSpawn),
+          lineClearBonus: Number(kmLineClearBonus) || 0,
           active: Boolean(active && !kmRoundOver),
           savedAt: Date.now()
         };
@@ -13806,6 +13906,8 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
         kmRoundOver = false;
         kmBonusRunning = false;
         kmBonusHighlightKey = null;
+        kmLineClearRunning = false;
+        kmLineClearBonus = Math.max(0, Number(payload.lineClearBonus) || 0);
         kmChessSelectedCell = null;
         kmPreviousState = null;
         kmLastPreMoveBoard = null;
@@ -13906,6 +14008,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       for (let r = 0; r < KM_SIZE; r++) {
         for (let c = 0; c < KM_SIZE; c++) total += kmScoreForPiece(source[r][c], r, c);
       }
+      if (source === kmBoard) total += Math.max(0, Number(kmLineClearBonus) || 0);
       return total;
     }
 
@@ -13935,6 +14038,169 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       }
       const piece = kmBoard[cell.r]?.[cell.c];
       kmBonusHighlightKey = piece && piece.type === KM_KING ? cell.key : null;
+    }
+
+    function kmIsFullGoldRow(rowIndex) {
+      return Number.isInteger(rowIndex)
+        && rowIndex >= 0
+        && rowIndex < KM_SIZE
+        && kmBoard[rowIndex].every(piece => piece && piece.type === KM_KING);
+    }
+
+    function kmIsFullGoldCol(colIndex) {
+      if (!Number.isInteger(colIndex) || colIndex < 0 || colIndex >= KM_SIZE) return false;
+      for (let r = 0; r < KM_SIZE; r++) {
+        const piece = kmBoard[r]?.[colIndex];
+        if (!piece || piece.type !== KM_KING) return false;
+      }
+      return true;
+    }
+
+    function kmFullGoldLines() {
+      const rows = [];
+      const cols = [];
+      for (let r = 0; r < KM_SIZE; r++) if (kmIsFullGoldRow(r)) rows.push(r);
+      for (let c = 0; c < KM_SIZE; c++) if (kmIsFullGoldCol(c)) cols.push(c);
+      return { rows, cols };
+    }
+
+    function kmRankLabelToRowIndex(labelText) {
+      const rank = Number(labelText);
+      if (!Number.isInteger(rank) || rank < 1 || rank > 8) return -1;
+      return 8 - rank;
+    }
+
+    function kmFileLabelToColIndex(labelText) {
+      const file = String(labelText || "").trim().toUpperCase();
+      return files.indexOf(file);
+    }
+
+    function kmSquareAtCell(r, c) {
+      return board.querySelectorAll(".square")[r * KM_SIZE + c] || null;
+    }
+
+    function kmUpdateLineClearLabels() {
+      const rankLabels = Array.from(document.querySelectorAll(".outside-ranks span"));
+      const fileLabels = Array.from(document.querySelectorAll(".outside-files span"));
+
+      rankLabels.forEach((label, rowIndex) => {
+        const ready = isKingmakerMode() && !kmRoundOver && !kmBonusRunning && !kmLineClearRunning && kmIsFullGoldRow(rowIndex);
+        label.classList.toggle("km-line-clear-ready", ready);
+        label.classList.remove("km-line-clear-active");
+        if (ready) label.title = "Clear this full gold king row for +10,000";
+        else label.removeAttribute("title");
+      });
+
+      fileLabels.forEach((label, colIndex) => {
+        const ready = isKingmakerMode() && !kmRoundOver && !kmBonusRunning && !kmLineClearRunning && kmIsFullGoldCol(colIndex);
+        label.classList.toggle("km-line-clear-ready", ready);
+        label.classList.remove("km-line-clear-active");
+        if (ready) label.title = "Clear this full gold king column for +10,000";
+        else label.removeAttribute("title");
+      });
+    }
+
+    function kmClearLineCells(kind, index) {
+      const cells = [];
+      if (kind === "row") {
+        for (let c = 0; c < KM_SIZE; c++) cells.push({ r:index, c });
+      } else {
+        for (let r = 0; r < KM_SIZE; r++) cells.push({ r, c:index });
+      }
+      return cells;
+    }
+
+    async function kmClearFullGoldLine(kind, index) {
+      if (!isKingmakerMode() || kmRoundOver || kmBonusRunning || kmLineClearRunning) return false;
+      if (kind !== "row" && kind !== "col") return false;
+
+      const isReady = kind === "row" ? kmIsFullGoldRow(index) : kmIsFullGoldCol(index);
+      if (!isReady) return false;
+
+      primeAudioContext();
+      kmLineClearRunning = true;
+      kmInputLockedUntil = performance.now() + 1400;
+      active = true;
+      roundOver = false;
+      kmRoundOver = false;
+
+      const label = kind === "row"
+        ? document.querySelectorAll(".outside-ranks span")[index]
+        : document.querySelectorAll(".outside-files span")[index];
+
+      label?.classList.add("km-line-clear-active");
+      label?.classList.remove("km-line-clear-ready");
+
+      const cells = kmClearLineCells(kind, index);
+      const orderedCells = kind === "row" ? cells : cells;
+      orderedCells.forEach((cell, i) => {
+        const square = kmSquareAtCell(cell.r, cell.c);
+        if (!square) return;
+        square.style.setProperty("--km-line-clear-delay", `${i * 70}ms`);
+        square.classList.add("km-line-clearing", "km-line-clear-flash");
+      });
+
+      kmPlayLineClearFlourishSound(kind);
+      await kmSleep(820);
+
+      orderedCells.forEach(cell => {
+        kmBoard[cell.r][cell.c] = KM_EMPTY;
+      });
+
+      kmLineClearBonus += 10000;
+      kmMoves += 1;
+      kmPreviousState = null;
+      kmLastPreMoveBoard = null;
+      kmLastMoveDirection = null;
+      kmLastMergeTypes = [];
+      kmLastMoveMadeKing = false;
+      kmLineClearRunning = false;
+
+      board.querySelectorAll(".square").forEach(square => {
+        square.style.removeProperty("--km-line-clear-delay");
+        square.classList.remove("km-line-clearing", "km-line-clear-flash");
+      });
+      label?.classList.remove("km-line-clear-active");
+
+      kmRender();
+      kmShowBonusOverlay("LINE CLEARED", "+10000", true, false, "counter");
+      kmPlayLineClearRewardSound();
+      await kmSleep(1050);
+      kmHideBonusOverlay();
+
+      const scoreNow = kmTotalScore();
+      if (!kmComputerScoreSuppressed && scoreNow > kmBestScore) {
+        kmBestScore = scoreNow;
+        localStorage.setItem("kingmaker-score-best", String(kmBestScore));
+        document.getElementById("kmBest").textContent = String(kmBestScore);
+      }
+
+      messageEl.textContent = "Gold line cleared. +10,000.";
+      kmSaveProgress();
+      updateMobileGameActionButtons();
+      return true;
+    }
+
+    function kmSetupLineClearLabels() {
+      document.querySelector(".outside-ranks")?.addEventListener("click", event => {
+        const label = event.target.closest?.("span");
+        if (!label || !isKingmakerMode()) return;
+        const rowIndex = Array.from(document.querySelectorAll(".outside-ranks span")).indexOf(label);
+        if (rowIndex < 0 || !label.classList.contains("km-line-clear-ready")) return;
+        event.preventDefault();
+        event.stopPropagation();
+        kmClearFullGoldLine("row", rowIndex);
+      });
+
+      document.querySelector(".outside-files")?.addEventListener("click", event => {
+        const label = event.target.closest?.("span");
+        if (!label || !isKingmakerMode()) return;
+        const colIndex = Array.from(document.querySelectorAll(".outside-files span")).indexOf(label);
+        if (colIndex < 0 || !label.classList.contains("km-line-clear-ready")) return;
+        event.preventDefault();
+        event.stopPropagation();
+        kmClearFullGoldLine("col", colIndex);
+      });
     }
 
     function kmEmptyCells() {
@@ -14263,6 +14529,8 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       kmRoundOver = false;
       kmBonusRunning = false;
       kmBonusHighlightKey = null;
+      kmLineClearRunning = false;
+      kmLineClearBonus = 0;
       kmChessSelectedCell = null;
       kmBoard = kmEmptyBoard();
       kmPreviousState = null;
@@ -14284,7 +14552,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       sizeBoardToWindow();
     }
 
-    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.278";
+    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.281";
 
     function kmStartComputerMusicFromBuffer(buffer) {
       const ctx = ensureAudioContext();
@@ -14618,6 +14886,50 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       kmTone(f * 1.5, .035, .045, "sine", .012);
     }
 
+    function kmPlayLineClearFlourishSound(kind = "row") {
+      primeAudioContext();
+
+      // Warm chord bed underneath the sweep.
+      kmTone(196.00, 0.00, .46, "triangle", .018);
+      kmTone(246.94, 0.03, .43, "sine", .013);
+      kmTone(329.63, 0.07, .40, "triangle", .012);
+
+      // Sparkle sweep, timed roughly to the visual ripple across 8 tiles.
+      const rowNotes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1318.51, 1567.98, 2093.00];
+      const colNotes = [587.33, 698.46, 880.00, 1046.50, 1318.51, 1567.98, 1760.00, 2349.32];
+      const notes = kind === "col" ? colNotes : rowNotes;
+
+      notes.forEach((freq, i) => {
+        const t = i * .066;
+        kmTone(freq, t, .115, i % 2 ? "sine" : "triangle", .014);
+        kmTone(freq * 2, t + .018, .075, "sine", .0065);
+        if (i === 0 || i === 3 || i === 7) kmNoiseBurst(t + .012, .045, .0045);
+      });
+
+      // Soft shimmer at the end of the line.
+      kmTone(1046.50, .50, .18, "triangle", .017);
+      kmTone(1318.51, .54, .16, "sine", .014);
+      kmTone(1567.98, .58, .15, "sine", .012);
+      kmNoiseBurst(.53, .16, .007);
+    }
+
+    function kmPlayLineClearRewardSound() {
+      primeAudioContext();
+
+      // Brighter, short jackpot flourish for the +10,000 landing.
+      const notes = [659.25, 783.99, 987.77, 1318.51, 1567.98, 1975.53];
+      notes.forEach((freq, i) => {
+        kmTone(freq, i * .045, .15, i % 2 ? "sine" : "triangle", .016);
+      });
+
+      kmTone(261.63, .04, .42, "triangle", .018);
+      kmTone(392.00, .08, .40, "sine", .014);
+      kmTone(523.25, .12, .38, "triangle", .014);
+      kmTone(1046.50, .34, .24, "sine", .020);
+      kmNoiseBurst(.18, .12, .010);
+      kmNoiseBurst(.42, .10, .012);
+    }
+
     function kmPlayScoreWhizzSound() {
       for (let i = 0; i < 18; i++) {
         const f = 220 + (i * i * 3.5);
@@ -14737,6 +15049,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       kmLastMoveDirection = null;
       kmLastPreMoveBoard = null;
       kmSaveProgress();
+      kmUpdateLineClearLabels();
     }
 
     function kmSetStatLabels() {
@@ -14755,6 +15068,8 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       kmRoundOver = false;
       kmBonusRunning = false;
       kmBonusHighlightKey = null;
+      kmLineClearRunning = false;
+      kmLineClearBonus = 0;
       kmChessSelectedCell = null;
       kmBoard = kmEmptyBoard();
       kmPreviousState = null;
@@ -14925,6 +15240,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       modalRank.textContent = "KINGMAKER final score";
       modalNote.innerHTML = `<div class="km-final-score-wrap">
         <div class="km-final-row"><span>Board score</span><strong>${baseScore}</strong></div>
+        <div class="km-final-row bonus"><span>Line clear bonus</span><strong>+${kmLineClearBonus}</strong></div>
         <div class="km-final-row bonus"><span>Middle king bonus</span><strong>+${middleBonus}</strong></div>
         <div class="km-final-row edge"><span>Edge king bonus</span><strong>+${edgeBonus}</strong></div>
       </div>`;
@@ -19958,6 +20274,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
     resetScoresBtn.addEventListener("click", clearScores);
     applyCustomBoardBtn.addEventListener("click", saveAndApplyCustomTheme);
     kingXtremeToggle.addEventListener("change", () => setKingXtremeMode(kingXtremeToggle.checked));
+    kmSetupLineClearLabels();
     fullscreenBtn.addEventListener("click", toggleFullscreen);
     modalCloseBtn.addEventListener("click", () => {
       if (currentMode === "draughts" && draughtsCompleted) {
@@ -21393,7 +21710,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js?v=0.278").catch(() => {});
+      navigator.serviceWorker.register("./service-worker.js?v=0.281").catch(() => {});
     });
   }
 </script>
