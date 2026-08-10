@@ -7,6 +7,9 @@
 <title>KWIK CHESS</title>
 <link rel="manifest" href="./manifest.json"/>
 <meta name="theme-color" content="#0f1117"/>
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=0.284"/>
+<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=0.284"/>
+<link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=0.284"/>
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png"/>
 <link rel="apple-touch-icon" href="./icons/icon-192.png"/>
 <style>
@@ -13015,7 +13018,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <p>Sam Cornwell built this. His daughter Olive helped him vibe code it. As chief tester, Olive did a hella lot of work.</p>
 <p>Sam loves chess, although he's not very good. Manages about 1500 elo on Blitz over on TakeTakeTake — follow him. He's no contender but loves getting a good thrashing by a GM and learning new things.</p>
 <p>KWIK CHESS is designed to help people get used to moving the mouse quickly over a chess board. It can also be really useful to keep your brain sharp.</p>
-<p class="easter-version">Version 0.283</p>
+<p class="easter-version">Version 0.284</p>
 </div>
 </div>
 </div>
@@ -13052,7 +13055,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 </div>
 </div>
 <script>
-    const VERSION = "0.283";
+    const VERSION = "0.284";
     const GAME_LENGTH_SECONDS = 30;
 
     function analyticsDeviceType() {
@@ -14765,7 +14768,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       sizeBoardToWindow();
     }
 
-    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.283";
+    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.284";
 
     function kmStartComputerMusicFromBuffer(buffer) {
       const ctx = ensureAudioContext();
@@ -22017,7 +22020,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js?v=0.283").catch(() => {});
+      navigator.serviceWorker.register("./service-worker.js?v=0.284").catch(() => {});
     });
   }
 </script>
