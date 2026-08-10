@@ -11350,6 +11350,14 @@ body.mode-kingmaker .square.km-king-chain-clearing .km-tile{
   }
 }
 
+
+/* v0.283 hidden Kingmaker king-placement test cheat. */
+body.mode-kingmaker .square.km-king-cheat-armed{
+  box-shadow:
+    inset 0 0 0 3px rgba(104,255,157,.88),
+    0 0 14px rgba(104,255,157,.36) !important;
+}
+
 </style>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13007,7 +13015,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <p>Sam Cornwell built this. His daughter Olive helped him vibe code it. As chief tester, Olive did a hella lot of work.</p>
 <p>Sam loves chess, although he's not very good. Manages about 1500 elo on Blitz over on TakeTakeTake — follow him. He's no contender but loves getting a good thrashing by a GM and learning new things.</p>
 <p>KWIK CHESS is designed to help people get used to moving the mouse quickly over a chess board. It can also be really useful to keep your brain sharp.</p>
-<p class="easter-version">Version 0.282</p>
+<p class="easter-version">Version 0.283</p>
 </div>
 </div>
 </div>
@@ -13044,7 +13052,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 </div>
 </div>
 <script>
-    const VERSION = "0.282";
+    const VERSION = "0.283";
     const GAME_LENGTH_SECONDS = 30;
 
     function analyticsDeviceType() {
@@ -13495,6 +13503,9 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
     let kmNearCompleteTestMode = false;
     let kmLineClearBonus = 0;
     let kmLineClearRunning = false;
+    let kmKingCheatSquareName = null;
+    let kmKingCheatClickCount = 0;
+    let kmKingCheatCell = null;
     let oddOneOutRainbow = false;
     let leaderboardExpandedGroups = new Set();
     let kingFinderGuessStartedAt = 0;
@@ -13843,6 +13854,9 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
     function kmCleanupModeArtifacts() {
       kmStopComputerAutoplay({ keepMessage: true });
       kmChessSelectedCell = null;
+      kmKingCheatSquareName = null;
+      kmKingCheatClickCount = 0;
+      kmKingCheatCell = null;
       kmHideKonamiLayer();
       board.classList.remove("kingmaker-mode", "km-konami-show");
       board.style.removeProperty("background");
@@ -13853,7 +13867,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
         square.style.removeProperty("background");
         square.style.removeProperty("box-shadow");
         square.style.removeProperty("--km-line-clear-delay");
-        square.classList.remove("bonus-flash", "km-line-clearing", "km-line-clear-flash", "km-king-chain-clearing");
+        square.classList.remove("bonus-flash", "km-line-clearing", "km-line-clear-flash", "km-king-chain-clearing", "km-king-cheat-armed");
       });
       document.querySelectorAll(".outside-ranks span, .outside-files span").forEach(label => {
         label.classList.remove("km-line-clear-ready", "km-line-clear-active");
@@ -14727,6 +14741,9 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       kmBonusHighlightKey = null;
       kmLineClearRunning = false;
       kmLineClearBonus = 0;
+      kmKingCheatSquareName = null;
+      kmKingCheatClickCount = 0;
+      kmKingCheatCell = null;
       kmChessSelectedCell = null;
       kmBoard = kmEmptyBoard();
       kmPreviousState = null;
@@ -14748,7 +14765,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       sizeBoardToWindow();
     }
 
-    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.282";
+    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.283";
 
     function kmStartComputerMusicFromBuffer(buffer) {
       const ctx = ensureAudioContext();
@@ -15203,6 +15220,9 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
         if (kingmakerChessMode && kmChessSelectedCell && kmChessSelectedCell.r === r && kmChessSelectedCell.c === c) {
           square.classList.add("km-chess-selected");
         }
+        if (kmKingCheatClickCount >= 5 && kmKingCheatCell && kmKingCheatCell.r === r && kmKingCheatCell.c === c) {
+          square.classList.add("km-king-cheat-armed");
+        }
         holder.innerHTML = "";
         const piece = kmBoard[r]?.[c];
         if (!piece) return;
@@ -15266,6 +15286,9 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       kmBonusHighlightKey = null;
       kmLineClearRunning = false;
       kmLineClearBonus = 0;
+      kmKingCheatSquareName = null;
+      kmKingCheatClickCount = 0;
+      kmKingCheatCell = null;
       kmChessSelectedCell = null;
       kmBoard = kmEmptyBoard();
       kmPreviousState = null;
@@ -15477,6 +15500,89 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       const index = squares.indexOf(squareEl);
       if (index < 0) return null;
       return { r: Math.floor(index / KM_SIZE), c: index % KM_SIZE };
+    }
+
+    function kmTrackKingTileCheatClick(squareEl) {
+      if (!isKingmakerMode() || kmBonusRunning || kmLineClearRunning) return;
+      const cell = kmSquareToCell(squareEl);
+      if (!cell) return;
+
+      const squareName = squareEl.dataset.square || `${cell.r}-${cell.c}`;
+      if (kmKingCheatSquareName === squareName) {
+        kmKingCheatClickCount += 1;
+      } else {
+        kmKingCheatSquareName = squareName;
+        kmKingCheatClickCount = 1;
+      }
+
+      kmKingCheatCell = cell;
+
+      if (kmKingCheatClickCount >= 5) {
+        messageEl.textContent = "King tile cheat armed. Press K to place a gold king here.";
+        kmRender();
+      }
+    }
+
+    function kmIsTextEntryTarget(target) {
+      return Boolean(target?.closest?.("input, textarea, select, [contenteditable='true']"));
+    }
+
+    function kmPlaceKingTileCheat() {
+      if (!isKingmakerMode() || kmBonusRunning || kmLineClearRunning) return false;
+      if (!kmKingCheatCell || kmKingCheatClickCount < 5) return false;
+
+      const { r, c } = kmKingCheatCell;
+      if (r < 0 || r >= KM_SIZE || c < 0 || c >= KM_SIZE) return false;
+
+      primeAudioContext();
+      active = true;
+      roundOver = false;
+      kmRoundOver = false;
+      hideResultModal();
+
+      const before = kmCloneBoard(kmBoard);
+      kmPreviousState = { board: before, moves: kmMoves, nextSpawn: kmClonePiece(kmNextSpawn) };
+      kmLastPreMoveBoard = before;
+      kmLastMoveDirection = null;
+      kmLastMoveMadeKing = true;
+      kmLastMergeTypes = [KM_KING];
+
+      kmBoard[r][c] = kmMakePiece("white", KM_KING, true);
+      kmMoves += 1;
+      kmChessSelectedCell = null;
+
+      const placedSquare = kmKingCheatSquareName;
+      kmKingCheatSquareName = null;
+      kmKingCheatClickCount = 0;
+      kmKingCheatCell = null;
+
+      kmPlayKingSound();
+      kmRender();
+
+      const scoreNow = kmTotalScore();
+      if (!kmComputerScoreSuppressed && scoreNow > kmBestScore) {
+        kmBestScore = scoreNow;
+        localStorage.setItem("kingmaker-score-best", String(kmBestScore));
+        document.getElementById("kmBest").textContent = String(kmBestScore);
+      }
+
+      messageEl.textContent = `King cheat placed on ${placedSquare || "that square"}.`;
+      kmSaveProgress();
+
+      if (!kmCanMove()) {
+        kmEndGame();
+      } else {
+        updateMobileGameActionButtons();
+      }
+
+      return true;
+    }
+
+    function kmHandleKingTileCheatKey(event) {
+      if (!isKingmakerMode()) return false;
+      if (String(event.key || "").toLowerCase() !== "k") return false;
+      if (kmIsTextEntryTarget(event.target)) return false;
+      return kmPlaceKingTileCheat();
     }
 
     function kmPathClear(a, b) {
@@ -18543,6 +18649,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       }
 
       if (currentMode === "kingmaker") {
+        kmTrackKingTileCheatClick(squareEl);
         if (kmRoundOver) kmStartNewGame();
         else kmHandleChessModeClick(squareEl);
         return;
@@ -20531,6 +20638,10 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
         return;
       }
       if (currentMode === "kingmaker") {
+        if (kmHandleKingTileCheatKey(event)) {
+          event.preventDefault();
+          return;
+        }
         const direction = kmDirectionFromKey(event.key);
         if (direction) {
           event.preventDefault();
@@ -21906,7 +22017,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js?v=0.282").catch(() => {});
+      navigator.serviceWorker.register("./service-worker.js?v=0.283").catch(() => {});
     });
   }
 </script>
