@@ -7,9 +7,9 @@
 <title>KWIK CHESS</title>
 <link rel="manifest" href="./manifest.json"/>
 <meta name="theme-color" content="#0f1117"/>
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=0.286"/>
-<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=0.286"/>
-<link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=0.286"/>
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=0.287"/>
+<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=0.287"/>
+<link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=0.287"/>
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png"/>
 <link rel="apple-touch-icon" href="./icons/icon-192.png"/>
 <style>
@@ -11429,6 +11429,54 @@ body.mode-kingmaker .top-strip .stat.km-score-gold-box{
   box-shadow:0 0 14px rgba(255,204,64,.13);
 }
 
+
+/* v0.287 Kingmaker two-tile next preview. */
+.km-next-preview{
+  overflow:visible !important;
+}
+
+.km-next-stack{
+  position:relative;
+  width:clamp(40px, 5.9vmin, 52px);
+  height:clamp(34px, 5.1vmin, 44px);
+  display:block;
+  isolation:isolate;
+}
+
+.km-next-stack .km-next-mini{
+  position:absolute;
+  top:0;
+  left:0;
+  margin:0;
+}
+
+.km-next-stack .km-next-back{
+  z-index:1;
+  transform:translate(10px, 5px) scale(.82);
+  opacity:.92;
+  filter:saturate(.96) brightness(.94);
+}
+
+.km-next-stack .km-next-front{
+  z-index:2;
+  transform:translate(0, 0);
+}
+
+.km-next-stack .km-next-back .km-glyph{
+  opacity:.96;
+}
+
+body.device-phone .km-next-stack,
+body.device-mobile .km-next-stack{
+  width:42px;
+  height:35px;
+}
+
+body.device-phone .km-next-stack .km-next-back,
+body.device-mobile .km-next-stack .km-next-back{
+  transform:translate(9px, 5px) scale(.8);
+}
+
 </style>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13086,7 +13134,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <p>Sam Cornwell built this. His daughter Olive helped him vibe code it. As chief tester, Olive did a hella lot of work.</p>
 <p>Sam loves chess, although he's not very good. Manages about 1500 elo on Blitz over on TakeTakeTake — follow him. He's no contender but loves getting a good thrashing by a GM and learning new things.</p>
 <p>KWIK CHESS is designed to help people get used to moving the mouse quickly over a chess board. It can also be really useful to keep your brain sharp.</p>
-<p class="easter-version">Version 0.286</p>
+<p class="easter-version">Version 0.287</p>
 </div>
 </div>
 </div>
@@ -13123,7 +13171,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 </div>
 </div>
 <script>
-    const VERSION = "0.286";
+    const VERSION = "0.287";
     const GAME_LENGTH_SECONDS = 30;
 
     function analyticsDeviceType() {
@@ -13524,6 +13572,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
     let kmPreviousState = null;
     let kmMoves = 0;
     let kmNextSpawn = null;
+    let kmNextAfterSpawn = null;
     let kmLastPreMoveBoard = null;
     let kmLastMoveDirection = null;
     let kmLastMoveMadeKing = false;
@@ -14017,6 +14066,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
           board: kmBoard.map(row => row.map(kmProgressPiece)),
           moves: kmMoves,
           nextSpawn: kmProgressPiece(kmNextSpawn),
+          nextAfterSpawn: kmProgressPiece(kmNextAfterSpawn),
           lineClearBonus: Number(kmLineClearBonus) || 0,
           active: Boolean(active && !kmRoundOver),
           savedAt: Date.now()
@@ -14045,6 +14095,9 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
         kmMoves = Math.max(0, Number(payload.moves) || 0);
         kmNextSpawn = payload.nextSpawn && payload.nextSpawn.type
           ? kmMakePiece(payload.nextSpawn.side === "black" ? "black" : "white", Math.min(KM_KING, Math.max(KM_PAWN, Number(payload.nextSpawn.type) || KM_PAWN)))
+          : kmRandomSpawnPiece();
+        kmNextAfterSpawn = payload.nextAfterSpawn && payload.nextAfterSpawn.type
+          ? kmMakePiece(payload.nextAfterSpawn.side === "black" ? "black" : "white", Math.min(KM_KING, Math.max(KM_PAWN, Number(payload.nextAfterSpawn.type) || KM_PAWN)))
           : kmRandomSpawnPiece();
 
         active = Boolean(payload.active);
@@ -14499,9 +14552,12 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       const cells = kmEmptyCells();
       if (!cells.length) return false;
       if (!kmNextSpawn) kmNextSpawn = kmRandomSpawnPiece();
+      if (!kmNextAfterSpawn) kmNextAfterSpawn = kmRandomSpawnPiece();
+
       const cell = cells[Math.floor(Math.random() * cells.length)];
       kmBoard[cell.r][cell.c] = kmClonePiece(kmNextSpawn);
-      kmNextSpawn = kmRandomSpawnPiece();
+      kmNextSpawn = kmClonePiece(kmNextAfterSpawn);
+      kmNextAfterSpawn = kmRandomSpawnPiece();
       return true;
     }
 
@@ -14779,7 +14835,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       }
 
       const newType = source.type + 1;
-      kmPreviousState = { board: kmCloneBoard(kmBoard), moves: kmMoves, nextSpawn: kmClonePiece(kmNextSpawn) };
+      kmPreviousState = { board: kmCloneBoard(kmBoard), moves: kmMoves, nextSpawn: kmClonePiece(kmNextSpawn), nextAfterSpawn: kmClonePiece(kmNextAfterSpawn) };
       kmLastPreMoveBoard = kmCloneBoard(kmBoard);
       kmLastMoveDirection = null;
       kmLastMoveMadeKing = newType === KM_KING;
@@ -14821,6 +14877,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       kmPreviousState = null;
       kmMoves = 0;
       kmNextSpawn = kmRandomSpawnPiece();
+      kmNextAfterSpawn = kmRandomSpawnPiece();
       kmLastPreMoveBoard = null;
       kmLastMoveDirection = null;
       kmLastMergeTypes = [];
@@ -14837,7 +14894,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       sizeBoardToWindow();
     }
 
-    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.286";
+    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.287";
 
     function kmStartComputerMusicFromBuffer(buffer) {
       const ctx = ensureAudioContext();
@@ -15307,11 +15364,15 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
     function kmRenderNextPreview() {
       const nextEl = document.getElementById("kmNext");
       if (!nextEl) return;
-      if (!kmNextSpawn) {
-        nextEl.textContent = "?";
-        return;
-      }
-      nextEl.innerHTML = `<span class="km-next-mini ${kmNextSpawn.side}-tile" aria-label="Next tile"><span class="km-glyph km-${kmNames[kmNextSpawn.type]}">${kmGlyphs[kmNextSpawn.side][kmNextSpawn.type]}</span></span>`;
+      if (!kmNextSpawn) kmNextSpawn = kmRandomSpawnPiece();
+      if (!kmNextAfterSpawn) kmNextAfterSpawn = kmRandomSpawnPiece();
+
+      const front = kmNextSpawn;
+      const back = kmNextAfterSpawn;
+      nextEl.innerHTML = `<span class="km-next-stack" aria-label="Next tiles">
+        <span class="km-next-mini km-next-back ${back.side}-tile" aria-label="Tile after next"><span class="km-glyph km-${kmNames[back.type]}">${kmGlyphs[back.side][back.type]}</span></span>
+        <span class="km-next-mini km-next-front ${front.side}-tile" aria-label="Next tile"><span class="km-glyph km-${kmNames[front.type]}">${kmGlyphs[front.side][front.type]}</span></span>
+      </span>`;
     }
 
     function kmRender() {
@@ -15400,6 +15461,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       kmPreviousState = null;
       kmMoves = 0;
       kmNextSpawn = kmRandomSpawnPiece();
+      kmNextAfterSpawn = kmRandomSpawnPiece();
       kmLastPreMoveBoard = null;
       kmLastMoveDirection = null;
       kmLastMergeTypes = [];
@@ -15436,7 +15498,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       const next = kmComputeMovedBoard(direction);
       if (kmBoardsEqual(before, next)) return false;
 
-      kmPreviousState = { board: before, moves: kmMoves, nextSpawn: kmClonePiece(kmNextSpawn) };
+      kmPreviousState = { board: before, moves: kmMoves, nextSpawn: kmClonePiece(kmNextSpawn), nextAfterSpawn: kmClonePiece(kmNextAfterSpawn) };
       kmLastPreMoveBoard = before;
       kmBoard = next;
       kmLastMoveDirection = direction;
@@ -15647,7 +15709,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       hideResultModal();
 
       const before = kmCloneBoard(kmBoard);
-      kmPreviousState = { board: before, moves: kmMoves, nextSpawn: kmClonePiece(kmNextSpawn) };
+      kmPreviousState = { board: before, moves: kmMoves, nextSpawn: kmClonePiece(kmNextSpawn), nextAfterSpawn: kmClonePiece(kmNextAfterSpawn) };
       kmLastPreMoveBoard = before;
       kmLastMoveDirection = null;
       kmLastMoveMadeKing = true;
@@ -15819,6 +15881,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       kmPreviousState = null;
       kmMoves = 854;
       kmNextSpawn = kmMakePiece("white", KM_PAWN);
+      kmNextAfterSpawn = kmRandomSpawnPiece();
       kmLastPreMoveBoard = null;
       kmLastMoveDirection = null;
       kmLastMergeTypes = [];
@@ -22124,7 +22187,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js?v=0.286").catch(() => {});
+      navigator.serviceWorker.register("./service-worker.js?v=0.287").catch(() => {});
     });
   }
 </script>
