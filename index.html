@@ -7,9 +7,9 @@
 <title>KWIK CHESS</title>
 <link rel="manifest" href="./manifest.json"/>
 <meta name="theme-color" content="#0f1117"/>
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=0.287"/>
-<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=0.287"/>
-<link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=0.287"/>
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=0.288"/>
+<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=0.288"/>
+<link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=0.288"/>
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png"/>
 <link rel="apple-touch-icon" href="./icons/icon-192.png"/>
 <style>
@@ -11477,6 +11477,183 @@ body.device-mobile .km-next-stack .km-next-back{
   transform:translate(9px, 5px) scale(.8);
 }
 
+
+/* v0.288 Kingmaker compact Best + Gold two-number stats. */
+body.mode-kingmaker .top-strip .km-best-stat{
+  overflow:hidden !important;
+  align-content:center !important;
+}
+
+body.mode-kingmaker .km-best-stack{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  display:grid;
+  grid-template-rows:1fr 1fr;
+  gap:1px;
+  align-self:stretch;
+  align-content:center;
+  justify-content:stretch;
+  overflow:hidden;
+}
+
+body.mode-kingmaker .km-best-row{
+  width:100%;
+  min-width:0;
+  display:grid;
+  grid-template-columns:auto minmax(0, 1fr);
+  align-items:center;
+  gap:3px;
+  line-height:1;
+  overflow:hidden;
+}
+
+body.mode-kingmaker .km-best-row span{
+  min-width:0;
+  color:var(--muted);
+  font-size:clamp(.38rem, 1.05vmin, .58rem);
+  font-weight:900;
+  letter-spacing:.02em;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+
+body.mode-kingmaker .km-best-number{
+  display:block;
+  min-width:0;
+  max-width:100%;
+  overflow:hidden;
+  white-space:nowrap;
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+  font-size:clamp(.72rem, 1.55vmin, 1.05rem);
+  line-height:.95;
+  letter-spacing:-.065em;
+}
+
+body.mode-kingmaker .km-best-number.km-score-long{
+  font-size:clamp(.58rem, 1.25vmin, .9rem) !important;
+  letter-spacing:-.082em;
+}
+
+body.mode-kingmaker .km-best-number.km-score-very-long{
+  font-size:clamp(.48rem, 1.02vmin, .76rem) !important;
+  letter-spacing:-.094em;
+}
+
+body.mode-kingmaker .km-best-number.km-score-huge{
+  font-size:clamp(.40rem, .84vmin, .62rem) !important;
+  letter-spacing:-.102em;
+}
+
+body.mode-kingmaker .km-best-tiles-number{
+  letter-spacing:0 !important;
+  font-size:clamp(.70rem, 1.45vmin, 1rem);
+}
+
+body.mode-kingmaker #roundState.km-gold-two-stat{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow:hidden;
+  display:grid !important;
+  place-items:center !important;
+  align-content:center !important;
+  gap:1px;
+  padding-right:18px !important;
+  box-sizing:border-box;
+}
+
+body.mode-kingmaker .km-gold-pair{
+  display:flex;
+  align-items:baseline;
+  justify-content:center;
+  gap:3px;
+  max-width:100%;
+  min-width:0;
+  overflow:hidden;
+  font-variant-numeric:tabular-nums;
+  line-height:.95;
+}
+
+body.mode-kingmaker .km-gold-pair strong{
+  display:inline-block;
+  max-width:48%;
+  overflow:hidden;
+  white-space:nowrap;
+  font-size:clamp(.82rem, 1.8vmin, 1.2rem);
+  letter-spacing:-.045em;
+}
+
+body.mode-kingmaker .km-gold-pair span{
+  color:var(--muted);
+  font-weight:1000;
+  font-size:clamp(.58rem, 1.1vmin, .82rem);
+}
+
+body.mode-kingmaker .km-gold-caption{
+  max-width:100%;
+  overflow:hidden;
+  white-space:nowrap;
+  color:var(--muted);
+  font-size:clamp(.34rem, .84vmin, .5rem);
+  font-weight:900;
+  letter-spacing:.03em;
+  line-height:1;
+  text-transform:uppercase;
+}
+
+body.device-phone.mode-kingmaker .top-strip .stat,
+body.device-mobile.mode-kingmaker .top-strip .stat{
+  padding-left:3px !important;
+  padding-right:3px !important;
+}
+
+body.device-phone.mode-kingmaker .km-best-row,
+body.device-mobile.mode-kingmaker .km-best-row{
+  gap:2px;
+}
+
+body.device-phone.mode-kingmaker .km-best-row span,
+body.device-mobile.mode-kingmaker .km-best-row span{
+  font-size:clamp(.31rem, 1.55vw, .46rem);
+}
+
+body.device-phone.mode-kingmaker .km-best-number,
+body.device-mobile.mode-kingmaker .km-best-number{
+  font-size:clamp(.50rem, 2.25vw, .72rem);
+}
+
+body.device-phone.mode-kingmaker .km-best-number.km-score-long,
+body.device-mobile.mode-kingmaker .km-best-number.km-score-long{
+  font-size:clamp(.43rem, 1.95vw, .62rem) !important;
+}
+
+body.device-phone.mode-kingmaker .km-best-number.km-score-very-long,
+body.device-mobile.mode-kingmaker .km-best-number.km-score-very-long{
+  font-size:clamp(.36rem, 1.65vw, .54rem) !important;
+}
+
+body.device-phone.mode-kingmaker .km-best-number.km-score-huge,
+body.device-mobile.mode-kingmaker .km-best-number.km-score-huge{
+  font-size:clamp(.31rem, 1.38vw, .46rem) !important;
+}
+
+body.device-phone.mode-kingmaker #roundState.km-gold-two-stat,
+body.device-mobile.mode-kingmaker #roundState.km-gold-two-stat{
+  padding-right:15px !important;
+}
+
+body.device-phone.mode-kingmaker .km-gold-pair strong,
+body.device-mobile.mode-kingmaker .km-gold-pair strong{
+  font-size:clamp(.50rem, 2.45vw, .74rem);
+}
+
+body.device-phone.mode-kingmaker .km-gold-caption,
+body.device-mobile.mode-kingmaker .km-gold-caption{
+  font-size:clamp(.27rem, 1.25vw, .39rem);
+}
+
 </style>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11576,9 +11753,12 @@ body.device-mobile .km-next-stack .km-next-back{
 <div class="stat-value" id="roundState">Ready</div>
 <button aria-label="How to play KINGMAKER 2048" class="game-title-help-button gold-tiles-help-button" id="gameTitleHelpGoldBtn" type="button" title="How to play KINGMAKER 2048">i</button>
 </div>
-<div class="stat kingmaker-only-stat">
+<div class="stat kingmaker-only-stat km-best-stat">
 <div class="stat-label">Best</div>
-<div class="stat-value" id="kmBest">0</div>
+<div class="km-best-stack" aria-label="Kingmaker best score and most tiles reached">
+<div class="km-best-row km-best-score-row"><span>Score</span><strong id="kmBest" class="km-best-number">0</strong></div>
+<div class="km-best-row km-best-tiles-row"><span>Tiles</span><strong id="kmBestTiles" class="km-best-number km-best-tiles-number">0</strong></div>
+</div>
 </div>
 <div class="stat kingmaker-only-stat">
 <div class="stat-label">Next</div>
@@ -13134,7 +13314,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <p>Sam Cornwell built this. His daughter Olive helped him vibe code it. As chief tester, Olive did a hella lot of work.</p>
 <p>Sam loves chess, although he's not very good. Manages about 1500 elo on Blitz over on TakeTakeTake — follow him. He's no contender but loves getting a good thrashing by a GM and learning new things.</p>
 <p>KWIK CHESS is designed to help people get used to moving the mouse quickly over a chess board. It can also be really useful to keep your brain sharp.</p>
-<p class="easter-version">Version 0.287</p>
+<p class="easter-version">Version 0.288</p>
 </div>
 </div>
 </div>
@@ -13171,7 +13351,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 </div>
 </div>
 <script>
-    const VERSION = "0.287";
+    const VERSION = "0.288";
     const GAME_LENGTH_SECONDS = 30;
 
     function analyticsDeviceType() {
@@ -13623,6 +13803,8 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
     let kmNearCompleteTestMode = false;
     let kmLineClearBonus = 0;
     let kmLineClearRunning = false;
+    let kmGoldTilesTotal = 0;
+    let kmBestTileCount = Number(localStorage.getItem("kingmaker-best-tiles") || 0);
     let kmKingCheatSquareName = null;
     let kmKingCheatClickCount = 0;
     let kmKingCheatCell = null;
@@ -14068,6 +14250,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
           nextSpawn: kmProgressPiece(kmNextSpawn),
           nextAfterSpawn: kmProgressPiece(kmNextAfterSpawn),
           lineClearBonus: Number(kmLineClearBonus) || 0,
+          goldTilesTotal: Math.max(Number(kmGoldTilesTotal) || 0, kmCountGold(kmBoard)),
           active: Boolean(active && !kmRoundOver),
           savedAt: Date.now()
         };
@@ -14107,6 +14290,9 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
         kmBonusHighlightKey = null;
         kmLineClearRunning = false;
         kmLineClearBonus = Math.max(0, Number(payload.lineClearBonus) || 0);
+        kmGoldTilesTotal = Math.max(kmCountGold(kmBoard), Number(payload.goldTilesTotal) || 0);
+        kmBestTileCount = Math.max(kmBestTileCount || 0, Number(localStorage.getItem("kingmaker-best-tiles") || 0), kmCountTiles(kmBoard));
+        if (!kmComputerScoreSuppressed) localStorage.setItem("kingmaker-best-tiles", String(kmBestTileCount));
         kmChessSelectedCell = null;
         kmPreviousState = null;
         kmLastPreMoveBoard = null;
@@ -14215,6 +14401,42 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       let total = 0;
       for (const row of source) for (const piece of row) if (piece && piece.type === KM_KING) total++;
       return total;
+    }
+
+    function kmCountTiles(source = kmBoard) {
+      let total = 0;
+      for (const row of source) for (const piece of row) if (piece) total++;
+      return total;
+    }
+
+    function kmSyncGoldTilesTotal(currentGold = kmCountGold(kmBoard)) {
+      kmGoldTilesTotal = Math.max(Number(kmGoldTilesTotal) || 0, Number(currentGold) || 0);
+      return kmGoldTilesTotal;
+    }
+
+    function kmRecordGoldTileCreated(count = 1) {
+      const amount = Math.max(0, Math.floor(Number(count) || 0));
+      if (!amount) {
+        kmSyncGoldTilesTotal();
+        return;
+      }
+      kmGoldTilesTotal = Math.max(0, Number(kmGoldTilesTotal) || 0) + amount;
+      kmSyncGoldTilesTotal();
+    }
+
+    function kmRecordGoldCreationFromBoards(before, after) {
+      const beforeGold = kmCountGold(before);
+      const afterGold = kmCountGold(after);
+      if (afterGold > beforeGold) kmRecordGoldTileCreated(afterGold - beforeGold);
+      else kmSyncGoldTilesTotal(afterGold);
+    }
+
+    function kmSyncBestTileCount(tileCount = kmCountTiles(kmBoard)) {
+      const currentTiles = Math.max(0, Math.floor(Number(tileCount) || 0));
+      const storedBest = Math.max(0, Number(localStorage.getItem("kingmaker-best-tiles") || 0));
+      kmBestTileCount = Math.max(kmBestTileCount || 0, storedBest, currentTiles);
+      if (!kmComputerScoreSuppressed) localStorage.setItem("kingmaker-best-tiles", String(kmBestTileCount));
+      return kmBestTileCount;
     }
 
     function kmKingCells(edgeOnly = false) {
@@ -14469,6 +14691,8 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 
       await kmSleep(360);
 
+      kmSyncBestTileCount(kmCountTiles(kmBoard));
+
       orderedCells.forEach(cell => {
         kmBoard[cell.r][cell.c] = KM_EMPTY;
       });
@@ -14500,7 +14724,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       if (!kmComputerScoreSuppressed && scoreNow > kmBestScore) {
         kmBestScore = scoreNow;
         localStorage.setItem("kingmaker-score-best", String(kmBestScore));
-        kmDisplayScoreValue(document.getElementById("kmBest"), kmBestScore);
+        kmDisplayBestStats(kmBestScore, kmBestTileCount);
       }
 
       messageEl.textContent = `Connected king chain cleared. +${runningBonus}.`;
@@ -14555,7 +14779,9 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       if (!kmNextAfterSpawn) kmNextAfterSpawn = kmRandomSpawnPiece();
 
       const cell = cells[Math.floor(Math.random() * cells.length)];
-      kmBoard[cell.r][cell.c] = kmClonePiece(kmNextSpawn);
+      const spawnedPiece = kmClonePiece(kmNextSpawn);
+      kmBoard[cell.r][cell.c] = spawnedPiece;
+      if (spawnedPiece?.type === KM_KING) kmRecordGoldTileCreated(1);
       kmNextSpawn = kmClonePiece(kmNextAfterSpawn);
       kmNextAfterSpawn = kmRandomSpawnPiece();
       return true;
@@ -14842,6 +15068,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       kmLastMergeTypes = [newType];
       kmBoard[action.from.r][action.from.c] = KM_EMPTY;
       kmBoard[action.to.r][action.to.c] = kmMakePiece(source.side, newType, true);
+      if (newType === KM_KING) kmRecordGoldTileCreated(1);
       kmChessSelectedCell = null;
       kmMoves += 1;
       kmSpawnNextPiece();
@@ -14869,6 +15096,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       kmBonusHighlightKey = null;
       kmLineClearRunning = false;
       kmLineClearBonus = 0;
+      kmGoldTilesTotal = 0;
       kmKingCheatSquareName = null;
       kmKingCheatClickCount = 0;
       kmKingCheatCell = null;
@@ -14894,7 +15122,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       sizeBoardToWindow();
     }
 
-    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.287";
+    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.288";
 
     function kmStartComputerMusicFromBuffer(buffer) {
       const ctx = ensureAudioContext();
@@ -15346,6 +15574,25 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       if (stat) stat.classList.toggle("km-score-gold-box", scoreNumber > 1000000);
     }
 
+    function kmDisplayBestStats(bestScore, bestTiles) {
+      kmDisplayScoreValue(document.getElementById("kmBest"), bestScore);
+      const bestTilesEl = document.getElementById("kmBestTiles");
+      if (bestTilesEl) {
+        const tileNumber = Math.max(0, Math.floor(Number(bestTiles) || 0));
+        bestTilesEl.textContent = String(tileNumber);
+        bestTilesEl.title = `${tileNumber} tiles`;
+      }
+    }
+
+    function kmDisplayGoldTilesValue(currentGold, totalGold) {
+      const current = Math.max(0, Math.floor(Number(currentGold) || 0));
+      const total = Math.max(current, Math.floor(Number(totalGold) || 0));
+
+      roundStateEl.classList.add("km-gold-two-stat");
+      roundStateEl.title = `${current} gold tiles on board / ${total} total gold tiles`;
+      roundStateEl.innerHTML = `<span class="km-gold-pair"><strong>${current}</strong><span>/</span><strong>${total}</strong></span><span class="km-gold-caption">now / total</span>`;
+    }
+
     function kmSyncBestScoreWithCurrent(scoreNow) {
       kmUpdateBestFromSavedScores();
 
@@ -15414,10 +15661,12 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       const gold = kmCountGold();
       const scoreNow = kmTotalScore();
       const bestNow = kmSyncBestScoreWithCurrent(scoreNow);
+      const bestTilesNow = kmSyncBestTileCount(kmCountTiles(kmBoard));
+      const totalGoldNow = kmSyncGoldTilesTotal(gold);
       timeLeftEl.textContent = String(kmMoves);
       kmDisplayScoreValue(scoreEl, scoreNow);
-      roundStateEl.textContent = String(gold);
-      kmDisplayScoreValue(document.getElementById("kmBest"), bestNow);
+      kmDisplayGoldTilesValue(gold, totalGoldNow);
+      kmDisplayBestStats(bestNow, bestTilesNow);
       kmRenderNextPreview();
 
       // v0.161: merge animation is one-shot only.
@@ -15453,6 +15702,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       kmBonusHighlightKey = null;
       kmLineClearRunning = false;
       kmLineClearBonus = 0;
+      kmGoldTilesTotal = 0;
       kmKingCheatSquareName = null;
       kmKingCheatClickCount = 0;
       kmKingCheatCell = null;
@@ -15501,6 +15751,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       kmPreviousState = { board: before, moves: kmMoves, nextSpawn: kmClonePiece(kmNextSpawn), nextAfterSpawn: kmClonePiece(kmNextAfterSpawn) };
       kmLastPreMoveBoard = before;
       kmBoard = next;
+      kmRecordGoldCreationFromBoards(before, next);
       kmLastMoveDirection = direction;
       kmMoves += 1;
       kmSpawnNextPiece();
@@ -15605,7 +15856,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       if (!kmComputerScoreSuppressed && finalScore > kmBestScore) {
         kmBestScore = finalScore;
         localStorage.setItem("kingmaker-score-best", String(kmBestScore));
-        kmDisplayScoreValue(document.getElementById("kmBest"), kmBestScore);
+        kmDisplayBestStats(kmBestScore, kmBestTileCount);
       }
 
       // Final v27: pause, dim and fade the final edge bonus before score reveal.
@@ -15715,7 +15966,9 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       kmLastMoveMadeKing = true;
       kmLastMergeTypes = [KM_KING];
 
+      const previousCheatPiece = kmBoard[r]?.[c];
       kmBoard[r][c] = kmMakePiece("white", KM_KING, true);
+      if (!previousCheatPiece || previousCheatPiece.type !== KM_KING) kmRecordGoldTileCreated(1);
       kmMoves += 1;
       kmChessSelectedCell = null;
 
@@ -15731,7 +15984,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       if (!kmComputerScoreSuppressed && scoreNow > kmBestScore) {
         kmBestScore = scoreNow;
         localStorage.setItem("kingmaker-score-best", String(kmBestScore));
-        kmDisplayScoreValue(document.getElementById("kmBest"), kmBestScore);
+        kmDisplayBestStats(kmBestScore, kmBestTileCount);
       }
 
       messageEl.textContent = `King cheat placed on ${placedSquare || "that square"}.`;
@@ -15843,6 +16096,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       kmLastMergeTypes = [newType];
       kmBoard[from.r][from.c] = KM_EMPTY;
       kmBoard[cell.r][cell.c] = kmMakePiece(source.side, newType, true);
+      if (newType === KM_KING) kmRecordGoldTileCreated(1);
       kmChessSelectedCell = null;
       kmMoves += 1;
       kmSpawnNextPiece();
@@ -16136,6 +16390,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
           // Do not overwrite roundStateEl here: Kingmaker's own stat renderer owns the gold-tile count.
         } else {
           if (roundLabelEl.textContent !== metricLabel) roundLabelEl.textContent = metricLabel;
+          roundStateEl.classList.remove("km-gold-two-stat");
           if (roundStateEl.textContent !== metricValue) roundStateEl.textContent = metricValue;
         }
 
@@ -19764,9 +20019,10 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 
       if (currentMode === "kingmaker") {
         kmBestScore = 0;
+        kmBestTileCount = 0;
         localStorage.removeItem("kingmaker-score-best");
-        const kmBestEl = document.getElementById("kmBest");
-        if (kmBestEl) kmDisplayScoreValue(kmBestEl, 0);
+        localStorage.removeItem("kingmaker-best-tiles");
+        kmDisplayBestStats(0, 0);
         kmDisplayScoreValue(scoreEl, 0);
       }
 
@@ -22187,7 +22443,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js?v=0.287").catch(() => {});
+      navigator.serviceWorker.register("./service-worker.js?v=0.288").catch(() => {});
     });
   }
 </script>
