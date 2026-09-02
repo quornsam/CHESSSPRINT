@@ -1,18 +1,18 @@
-const CACHE_NAME = "kwik-chess-pwa-v0-289";
+const CACHE_NAME = "kwik-chess-pwa-v0-290";
 const ASSETS = [
   "./manifest.json",
   "./assets/logo-king.png",
   "./assets/audio/moonlit-recital.mp3",
-  "./assets/audio/moonlit-recital.mp3?v=0.289",
+  "./assets/audio/moonlit-recital.mp3?v=0.290",
   "./icons/icon-180.png",
   "./icons/icon-192.png",
-  "./icons/icon-192.png?v=0.289",
+  "./icons/icon-192.png?v=0.290",
   "./icons/icon-512.png",
-  "./icons/icon-512.png?v=0.289",
+  "./icons/icon-512.png?v=0.290",
   "./robots.txt",
   "./sitemap.xml"
 ];
-const INDEX_URL = "./index.html?v=0.289";
+const INDEX_URL = "./index.html?v=0.290";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
