@@ -7,9 +7,9 @@
 <title>KWIK CHESS</title>
 <link rel="manifest" href="./manifest.json"/>
 <meta name="theme-color" content="#0f1117"/>
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=0.290"/>
-<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=0.290"/>
-<link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=0.290"/>
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=0.291"/>
+<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=0.291"/>
+<link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=0.291"/>
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png"/>
 <link rel="apple-touch-icon" href="./icons/icon-192.png"/>
 <style>
@@ -12141,6 +12141,260 @@ body.device-mobile.mode-kingmaker .km-gold-caption{
   letter-spacing:.04em !important;
 }
 
+
+/* v0.291 Kingmaker Best stat: simple, centred, non-overlapping. */
+body.mode-kingmaker .top-strip .km-best-stat{
+  display:grid !important;
+  grid-template-rows:auto minmax(0, 1fr) !important;
+  align-items:stretch !important;
+  justify-items:center !important;
+  padding:clamp(8px, .72vw, 11px) clamp(9px, .72vw, 12px) !important;
+  overflow:hidden !important;
+}
+
+body.mode-kingmaker .top-strip .km-best-stat > .stat-label{
+  width:100% !important;
+  margin:0 !important;
+  padding:0 !important;
+  text-align:center !important;
+  line-height:1 !important;
+  font-size:clamp(.58rem, .82vw, .82rem) !important;
+  letter-spacing:.14em !important;
+  white-space:nowrap !important;
+}
+
+body.mode-kingmaker .km-best-stack{
+  display:grid !important;
+  grid-template-columns:1fr !important;
+  grid-template-rows:minmax(0, 1.05fr) auto auto auto auto !important;
+  align-items:center !important;
+  justify-items:center !important;
+  gap:clamp(1px, .18vw, 3px) !important;
+  width:100% !important;
+  height:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  overflow:hidden !important;
+  padding-top:clamp(2px, .28vw, 5px) !important;
+  box-sizing:border-box !important;
+}
+
+body.mode-kingmaker .km-best-score-number{
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  overflow:hidden !important;
+  white-space:nowrap !important;
+  text-align:center !important;
+  font-variant-numeric:tabular-nums !important;
+  font-size:clamp(1.02rem, 1.55vw, 1.62rem) !important;
+  line-height:.88 !important;
+  letter-spacing:-.065em !important;
+  margin:0 !important;
+  padding:0 !important;
+}
+
+body.mode-kingmaker .km-best-score-number.km-score-long{
+  font-size:clamp(.86rem, 1.22vw, 1.28rem) !important;
+  letter-spacing:-.078em !important;
+}
+
+body.mode-kingmaker .km-best-score-number.km-score-very-long{
+  font-size:clamp(.70rem, .98vw, 1.04rem) !important;
+  letter-spacing:-.086em !important;
+}
+
+body.mode-kingmaker .km-best-score-number.km-score-huge{
+  font-size:clamp(.56rem, .78vw, .84rem) !important;
+  letter-spacing:-.092em !important;
+}
+
+body.mode-kingmaker .km-best-caption{
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  overflow:hidden !important;
+  white-space:nowrap !important;
+  text-align:center !important;
+  color:var(--muted) !important;
+  font-size:clamp(.36rem, .54vw, .54rem) !important;
+  font-weight:1000 !important;
+  letter-spacing:.11em !important;
+  line-height:1 !important;
+  text-transform:uppercase !important;
+  margin:0 !important;
+  padding:0 !important;
+}
+
+body.mode-kingmaker .km-best-divider{
+  display:block !important;
+  width:min(72%, 112px) !important;
+  height:1px !important;
+  background:rgba(255,255,255,.11) !important;
+  margin:clamp(1px, .18vw, 3px) 0 !important;
+}
+
+body.mode-kingmaker .km-best-tiles-number{
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  overflow:hidden !important;
+  white-space:nowrap !important;
+  text-align:center !important;
+  font-variant-numeric:tabular-nums !important;
+  font-size:clamp(.78rem, 1.06vw, 1.12rem) !important;
+  line-height:.9 !important;
+  letter-spacing:-.02em !important;
+  margin:0 !important;
+  padding:0 !important;
+}
+
+body.mode-kingmaker .km-best-gold-caption{
+  font-size:clamp(.32rem, .48vw, .48rem) !important;
+  letter-spacing:.085em !important;
+}
+
+body.mode-kingmaker #roundState.km-gold-two-stat{
+  display:grid !important;
+  grid-template-rows:minmax(0, 1fr) auto !important;
+  align-items:center !important;
+  justify-items:center !important;
+  width:100% !important;
+  height:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  gap:2px !important;
+  padding:0 18px 0 0 !important;
+  overflow:hidden !important;
+  box-sizing:border-box !important;
+}
+
+body.mode-kingmaker .km-gold-pair{
+  display:flex !important;
+  align-items:baseline !important;
+  justify-content:center !important;
+  gap:clamp(4px, .34vw, 7px) !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  overflow:hidden !important;
+  white-space:nowrap !important;
+  line-height:.9 !important;
+}
+
+body.mode-kingmaker .km-gold-pair strong{
+  display:inline-block !important;
+  max-width:44% !important;
+  overflow:hidden !important;
+  white-space:nowrap !important;
+  text-align:center !important;
+  font-variant-numeric:tabular-nums !important;
+  font-size:clamp(1.12rem, 1.82vw, 1.78rem) !important;
+  line-height:.9 !important;
+  letter-spacing:-.045em !important;
+}
+
+body.mode-kingmaker .km-gold-pair span{
+  flex:0 0 auto !important;
+  color:var(--muted) !important;
+  font-size:clamp(.68rem, .88vw, .94rem) !important;
+  font-weight:1000 !important;
+  line-height:1 !important;
+}
+
+body.mode-kingmaker .km-gold-caption{
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  overflow:hidden !important;
+  white-space:nowrap !important;
+  text-align:center !important;
+  color:var(--muted) !important;
+  font-size:clamp(.34rem, .52vw, .50rem) !important;
+  font-weight:1000 !important;
+  letter-spacing:.085em !important;
+  line-height:1 !important;
+  text-transform:uppercase !important;
+}
+
+body.device-phone.mode-kingmaker .top-strip .km-best-stat,
+body.device-mobile.mode-kingmaker .top-strip .km-best-stat{
+  padding:5px 5px !important;
+}
+
+body.device-phone.mode-kingmaker .top-strip .km-best-stat > .stat-label,
+body.device-mobile.mode-kingmaker .top-strip .km-best-stat > .stat-label{
+  font-size:clamp(.40rem, 1.58vw, .55rem) !important;
+  letter-spacing:.10em !important;
+}
+
+body.device-phone.mode-kingmaker .km-best-stack,
+body.device-mobile.mode-kingmaker .km-best-stack{
+  gap:1px !important;
+  padding-top:1px !important;
+}
+
+body.device-phone.mode-kingmaker .km-best-score-number,
+body.device-mobile.mode-kingmaker .km-best-score-number{
+  font-size:clamp(.64rem, 2.45vw, .88rem) !important;
+  letter-spacing:-.064em !important;
+}
+
+body.device-phone.mode-kingmaker .km-best-score-number.km-score-long,
+body.device-mobile.mode-kingmaker .km-best-score-number.km-score-long{
+  font-size:clamp(.54rem, 2.02vw, .72rem) !important;
+  letter-spacing:-.078em !important;
+}
+
+body.device-phone.mode-kingmaker .km-best-score-number.km-score-very-long,
+body.device-mobile.mode-kingmaker .km-best-score-number.km-score-very-long{
+  font-size:clamp(.45rem, 1.68vw, .60rem) !important;
+  letter-spacing:-.086em !important;
+}
+
+body.device-phone.mode-kingmaker .km-best-caption,
+body.device-mobile.mode-kingmaker .km-best-caption{
+  font-size:clamp(.20rem, .92vw, .30rem) !important;
+  letter-spacing:.05em !important;
+}
+
+body.device-phone.mode-kingmaker .km-best-divider,
+body.device-mobile.mode-kingmaker .km-best-divider{
+  width:66% !important;
+  margin:1px 0 !important;
+}
+
+body.device-phone.mode-kingmaker .km-best-tiles-number,
+body.device-mobile.mode-kingmaker .km-best-tiles-number{
+  font-size:clamp(.44rem, 1.72vw, .60rem) !important;
+  letter-spacing:-.01em !important;
+}
+
+body.device-phone.mode-kingmaker #roundState.km-gold-two-stat,
+body.device-mobile.mode-kingmaker #roundState.km-gold-two-stat{
+  padding-right:14px !important;
+  gap:1px !important;
+}
+
+body.device-phone.mode-kingmaker .km-gold-pair strong,
+body.device-mobile.mode-kingmaker .km-gold-pair strong{
+  font-size:clamp(.66rem, 2.75vw, .94rem) !important;
+  letter-spacing:-.04em !important;
+}
+
+body.device-phone.mode-kingmaker .km-gold-pair span,
+body.device-mobile.mode-kingmaker .km-gold-pair span{
+  font-size:clamp(.40rem, 1.45vw, .56rem) !important;
+}
+
+body.device-phone.mode-kingmaker .km-gold-caption,
+body.device-mobile.mode-kingmaker .km-gold-caption{
+  font-size:clamp(.20rem, .88vw, .30rem) !important;
+  letter-spacing:.04em !important;
+}
+
 </style>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12242,9 +12496,12 @@ body.device-mobile.mode-kingmaker .km-gold-caption{
 </div>
 <div class="stat kingmaker-only-stat km-best-stat">
 <div class="stat-label">Best</div>
-<div class="km-best-stack" aria-label="Kingmaker best score and most tiles reached">
-<div class="km-best-row km-best-score-row"><span>Score</span><strong id="kmBest" class="km-best-number">0</strong></div>
-<div class="km-best-row km-best-tiles-row"><span>Gold tiles</span><strong id="kmBestTiles" class="km-best-number km-best-tiles-number">0</strong></div>
+<div class="km-best-stack" aria-label="Kingmaker best score and most gold tiles reached">
+<strong id="kmBest" class="km-best-number km-best-score-number">0</strong>
+<span class="km-best-caption">score</span>
+<span class="km-best-divider" aria-hidden="true"></span>
+<strong id="kmBestTiles" class="km-best-number km-best-tiles-number">0</strong>
+<span class="km-best-caption km-best-gold-caption">gold tiles</span>
 </div>
 </div>
 <div class="stat kingmaker-only-stat">
@@ -13801,7 +14058,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <p>Sam Cornwell built this. His daughter Olive helped him vibe code it. As chief tester, Olive did a hella lot of work.</p>
 <p>Sam loves chess, although he's not very good. Manages about 1500 elo on Blitz over on TakeTakeTake — follow him. He's no contender but loves getting a good thrashing by a GM and learning new things.</p>
 <p>KWIK CHESS is designed to help people get used to moving the mouse quickly over a chess board. It can also be really useful to keep your brain sharp.</p>
-<p class="easter-version">Version 0.290</p>
+<p class="easter-version">Version 0.291</p>
 </div>
 </div>
 </div>
@@ -13838,7 +14095,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 </div>
 </div>
 <script>
-    const VERSION = "0.290";
+    const VERSION = "0.291";
     const GAME_LENGTH_SECONDS = 30;
 
     function analyticsDeviceType() {
@@ -15609,7 +15866,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
       sizeBoardToWindow();
     }
 
-    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.290";
+    const KM_COMPUTER_MUSIC_URL = "./assets/audio/moonlit-recital.mp3?v=0.291";
 
     function kmStartComputerMusicFromBuffer(buffer) {
       const ctx = ensureAudioContext();
@@ -22931,7 +23188,7 @@ h1{margin:0;font-size:clamp(1.45rem,4.8vw,2.35rem);letter-spacing:-.055em;line-h
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js?v=0.290").catch(() => {});
+      navigator.serviceWorker.register("./service-worker.js?v=0.291").catch(() => {});
     });
   }
 </script>
