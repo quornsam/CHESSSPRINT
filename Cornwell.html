@@ -19,7 +19,8 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;strok
 #sound{margin-left:6px;border:1px solid #d1c9bc;border-radius:50%}
 #sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
 main{position:relative;flex:1;min-height:0}
-canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-touch-callout:none}
+canvas,button,select{-webkit-tap-highlight-color:transparent}
+canvas{background:#f8f1df;display:block;width:100%;height:100%;touch-action:none;-webkit-touch-callout:none}
 footer{font-size:13px;color:#756957;padding-top:8px;padding-bottom:max(19px,env(safe-area-inset-bottom))}
 #info{color:#4d4133;font-variant-numeric:tabular-nums}
 #loading{position:absolute;top:45%;text-align:center;width:100%;padding:16px;color:#73614e;pointer-events:none}
@@ -52,6 +53,17 @@ textarea:focus{outline:2px solid #4b7359}
 #pieceLabel{font:normal 21px Georgia,serif}
 #hint:empty{display:none}
 @media(max-width:560px){#pieceLabel{font-size:18px}#pieceControls{gap:4px}}
+@media (pointer:coarse){
+ footer{min-height:48px}
+ #info,#hint{line-height:16px}
+}
+@media (pointer:coarse) and (max-width:680px){
+ footer{min-height:calc(44px + max(19px,env(safe-area-inset-bottom)))}
+ #hint{white-space:nowrap}
+}
+@media (pointer:coarse) and (max-height:490px){
+ footer{min-height:29px}
+}
 </style>
 <header>
 <div><h1>Cornwell Design</h1><div class="credit">William C Cornwell, circa 1970</div></div>
@@ -67,7 +79,7 @@ textarea:focus{outline:2px solid #4b7359}
 <button id="back" title="Return to the board (Esc)"><svg viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></svg><span>Back to board</span></button>
 </nav>
 </header>
-<main><canvas id="table" aria-label="Three-dimensional Cornwell chessboard. Drag a piece or click to pick up and click to put down."></canvas><div id="loading">Setting out the pieces…</div></main>
+<main><canvas id="table" aria-label="Three-dimensional Cornwell chessboard. Drag a piece or tap to pick up and tap to put down. Pinch to zoom."></canvas><div id="loading">Setting out the pieces…</div></main>
 <footer><div id="pieceLabel" hidden></div><div id="info" role="status">Starting position</div><div id="hint"></div><div id="playbar" hidden title="Drag to rotate · Shift-drag to pan · Scroll to zoom · 0 to reframe">
 <button id="prev" aria-label="Previous move" title="Previous move"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 5l-9 7 9 7"/></svg></button>
 <button id="toggle">Play</button>
@@ -88,7 +100,7 @@ textarea:focus{outline:2px solid #4b7359}
 const $=id=>document.getElementById(id), canvas=$('table'), info=$('info'),hint=$('hint');
 const {sin,cos,atan2,PI,abs,min,max,sqrt,exp,hypot,round,floor}=Math, clamp=(x,l,h)=>max(l,min(h,x));
 async function start(){
-const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:true,powerPreference:'low-power'});
+const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:true,preserveDrawingBuffer:window.matchMedia('(any-pointer: coarse)').matches,powerPreference:'low-power'});
 if(!gl)throw Error('Enable WebGL 2 in Safari or Chrome to open the board.');
 const s=$('asset').textContent.trim(), bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(s):Uint8Array.from(atob(s),x=>x.charCodeAt(0));
 $('asset').remove();
@@ -316,9 +328,14 @@ $('upright').onclick=normalisePiece;
 const cameraDistance=82;
 function reframe(){panX=panY=0;zoom=1;camera()}
 function resize(){
- w=canvas.clientWidth;h=canvas.clientHeight;
- const factor=min(max(2,devicePixelRatio),sqrt(5400000/(w*h)));
- canvas.width=max(round(w*factor),1);canvas.height=max(round(h*factor),1);
+ const cw=canvas.clientWidth,ch=canvas.clientHeight;
+ if(!cw||!ch)return;
+ const factor=min(max(2,devicePixelRatio),sqrt(5400000/(cw*ch)));
+ const bw=max(1,round(cw*factor)),bh=max(1,round(ch*factor));
+ if(w===cw&&h===ch&&canvas.width===bw&&canvas.height===bh)return;
+ w=cw;h=ch;
+ if(canvas.width!==bw)canvas.width=bw;
+ if(canvas.height!==bh)canvas.height=bh;
  gl.viewport(0,0,canvas.width,canvas.height);
  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
  for(const i of [2,3]){
@@ -327,7 +344,9 @@ function resize(){
  gl.framebufferTexture2D(gl.FRAMEBUFFER,i===2?gl.COLOR_ATTACHMENT0:gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,i===2?colour:depth,0)
  }
  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Unable to allocate the 3D view. Try reducing the window size.');
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);camera()
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);camera();
+ // A resize clears the drawing buffer. Repaint before the next composition.
+ if(inspection)renderPiece();else render()
 }
 function camera(){
  co=cos(az);si=sin(az);se=sin(el);ce=cos(el);
@@ -398,7 +417,8 @@ function backdrop(){
 }
 function render(){
  if(dirty)backdrop();
- gl.clear(gl.DEPTH_BUFFER_BIT);
+ gl.clearColor(248/255,241/255,223/255,1);
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const u=composite.u;gl.useProgram(composite.p);gl.bindVertexArray(null);
  gl.uniform1f(u.over,hold?-1:over);gl.uniform1f(u.activeMove,hold?1:0);
  if(hold){
@@ -432,7 +452,8 @@ function tick(now){
  if(hold){
   // Present the contact pose through one refresh, then continue the same flight.
   if(hold.contact){
-   take(hold.victim);hold.capture=true;hold.victim=null;hold.contact=false
+   clunk(hold.p,19,hold.x*co-hold.z*si,true);
+   take(hold.victim);hold.capture=true;hold.sounded=true;hold.victim=null;hold.contact=false
   }
   const interval=dt+(hold.remaining||0);hold.remaining=0;
   const n=Math.ceil(interval*180);
@@ -447,26 +468,80 @@ function tick(now){
 let audio,on=true;
 function unlock(){
  if(!on)return;
- try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
+ try{
+  audio??=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+  if(audio.state==='suspended'||audio.state==='interrupted')audio.resume().catch(()=>{})
+ }catch{}
+}
+// Excite short, inharmonic wood resonances with a shaped impact.
+// The felt spreads the force over time and damps the upper partials.
+// A bare strike excites two pieces with different body resonances.
+const effects=new Map();
+function woodImpact(ctx,hard,variant){
+ const sr=ctx.sampleRate,n=Math.ceil(sr*.245);
+ const buf=ctx.createBuffer(1,n,sr),out=buf.getChannelData(0);
+ const pulse=new Float32Array(n);
+ const spread=hard?.00039:.00118,cutoff=hard?5350:2450;
+ const a=1-exp(-2*PI*cutoff/sr),shape=1+(variant-1)*.024;
+ let noise=0,wood=0,bass=0;
+ for(let i=0;i<sr*.045;i++){
+  const t=i/sr;
+  noise+=a*((Math.random()*2-1)-noise);
+  wood+=a*(noise-wood);
+  bass+=(1-exp(-2*PI*145/sr))*(wood-bass);
+  const tap=t<spread?sin(PI*t/spread)**2:0;
+  const grain=(wood-bass)*exp(-t/(hard?.0045:.0068));
+  pulse[i]=tap+grain*(hard?.43:.64);
+  out[i]=(hard?.47:.48)*grain
+ }
+ // Resonances of the board and base, or two smaller blocks of hardwood.
+ const modes=hard?
+ [[181,.22,.027],[271,.33,.012],[362,.42,.016],[551,.37,.014],[834,.25,.015],[1168,.37,.011],[1597,.24,.009],[2012,.19,.008],[2730,.16,.006],[3430,.08,.004],[4580,.09,.003]]:
+ [[123,.23,.023],[159,.24,.025],[213,.31,.016],[316,.24,.012],[424,.22,.014],[604,.16,.012],[846,.14,.010],[1181,.09,.009],[1526,.053,.006]];
+ for(const [freq,amp,time] of modes){
+  const f=freq*(freq<300?1:shape)*(1+.016*(Math.random()-.5));
+  const w=2*PI*f/sr,r=exp(-1/(sr*time)),b=2*r*cos(w),c=r*r;
+  const drive=amp*sin(w)*2/(sr*spread);
+  let v=0,old=0;
+  for(let i=0;i<min(n,Math.ceil(sr*(time*6+.022)));i++){
+   const next=b*v-c*old+drive*pulse[i];
+   old=v;v=next;out[i]+=v
+  }
+ }
+ // Short, quiet reflections supply air around the hit without a long tail.
+ let body=0,core=0,fuzz=0;
+ for(let i=0;i<n;i++){
+  const t=i/sr,rnd=Math.random()*2-1;
+  body+=(1-exp(-2*PI*920/sr))*(rnd-body);
+  core+=(1-exp(-2*PI*125/sr))*(body-core);
+  fuzz+=(1-exp(-2*PI*3600/sr))*(rnd-fuzz);
+  const env=(1-exp(-t*2800))*exp(-t/.014);
+  out[i]+=env*((body-core)*.71+(fuzz-body)*(hard?.115:.06));
+ }
+ const dry=out.slice();
+ for(const [ms,gain] of [[3.7,.113],[8.6,-.078],[13.1,.066],[21.7,.047],[30.4,-.026]]){
+  const delay=round(ms*.001*sr);
+  for(let i=delay;i<n;i++)out[i]+=dry[i-delay]*gain
+ }
+ let peak=0,low=0;
+ const lp=1-exp(-2*PI*(hard?5550:2450)/sr);
+ for(let i=0;i<n;i++){low+=lp*(out[i]-low);out[i]=low;peak=max(peak,abs(low))}
+ for(let i=0;i<n;i++)out[i]*=(hard?.83:.67)/max(.01,peak);
+ return buf
 }
 function clunk(p,speed,x,capture){
  if(!audio||!on)return;
- const sr=audio.sampleRate,buf=audio.createBuffer(1,Math.ceil(sr*.275),sr),samples=buf.getChannelData(0);
- const pitch=(.984+Math.random()*.032)*Math.pow(1.48/p.height,.25),strength=clamp(speed/18,.45,1.12);
- let noise=0,felt=0,prev=0;
- for(let i=0;i<samples.length;i++){
-  const t=i/sr,tau=2*PI*t,attack=1-exp(-1250*t);
-  noise+=(Math.random()*2-1-noise)*(1-exp(-10500/sr));
-  felt+=(noise-felt)*(1-exp(-3900/sr));
-  const hit=.28*sin(tau*173)*exp(-32*t)+.24*sin(tau*288*pitch)*exp(-52*t)+.14*sin(tau*472*pitch+.32)*exp(-63*t)+.076*sin(tau*873*pitch)*exp(-99*t)+.05*sin(tau*1250*pitch)*exp(-137*t);
-  const knock=capture?(.36*sin(tau*123)*exp(-22*t)+.19*sin(tau*363)*exp(-48*t)+noise*1.55*exp(-112*t)+.22*sin(tau*741)*exp(-81*t)):0;
-  const thud=(1.42*felt+.18*noise)*exp(-94*t)+.18*felt*exp(-34*t);
-  prev+=((capture?.66:1)*hit+thud+knock-prev)*(1-exp(-15800/sr));
-  samples[i]=.66*strength*attack*prev
- }
- const source=audio.createBufferSource();source.buffer=buf;
- if(audio.createStereoPanner){const pan=audio.createStereoPanner();pan.pan.value=clamp(x*.088,-.5,.5);source.connect(pan);pan.connect(audio.destination)}
- else source.connect(audio.destination);
+ const hard=!!capture,variant=floor(Math.random()*3),key=(hard?3:0)+variant;
+ if(!effects.has(key))effects.set(key,woodImpact(audio,hard,variant));
+ const source=audio.createBufferSource(),gain=audio.createGain();
+ source.buffer=effects.get(key);
+ source.playbackRate.value=(.98+Math.random()*.04)*Math.pow(1.49/p.height,hard?.31:.17);
+ gain.gain.value=clamp(speed/17,.62,1)*(.94+.06*Math.random());
+ source.connect(gain);
+ if(audio.createStereoPanner){
+  const pan=audio.createStereoPanner();pan.pan.value=clamp(x*.07,-.39,.39);
+  gain.connect(pan);pan.connect(audio.destination)
+ }else gain.connect(audio.destination);
  source.start()
 }
 function sound(){
@@ -598,7 +673,8 @@ function advance(dt,now){
   if(m.y<=floorAt(m.dest)){
    m.y=floorAt(m.dest);
    if(!settle){
-    clunk(m.p,-m.vy,m.x*co-m.z*si,m.capture);m.vy=abs(m.vy)*.105;m.mode='settle';m.tx=m.tz=0
+    if(!m.sounded)clunk(m.p,-m.vy,m.x*co-m.z*si,m.capture);
+    m.vy=abs(m.vy)*.105;m.mode='settle';m.tx=m.tz=0
    }else{hold=null;dirty=true;if(m.done)m.done();else{announce();camera()}}
   }
  }
@@ -624,7 +700,50 @@ function changeView(){
 }
 function local(e){const b=canvas.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]}
 canvas.oncontextmenu=e=>e.preventDefault();
+// A pinch owns both touches until the last finger is up. It never commits
+// a drop, changes the move list or interrupts a replay in progress.
+const fingers=new Map();
+let pinch=null;
+function pair(){
+ const [[ax,ay],[bx,by]]=fingers.values();
+ return {x:(ax+bx)/2,y:(ay+by)/2,d:max(5,hypot(bx-ax,by-ay))}
+}
+function beginPinch(){
+ firstTap=orbit=press=null;over=-1;
+ if(inspection){inspection.drag=null;inspection.at=0}
+ if(hold?.mode==='lift'){
+  hold=null;dirty=true;announce();paintControls()
+ }
+ pinch={...pair(),zoom:inspection?inspection.zoom:zoom,panX,panY};
+ request()
+}
+function zoomTouch(){
+ const a=pair(),ratio=a.d/pinch.d;
+ if(inspection){
+  inspection.zoom=clamp(pinch.zoom*ratio,.55,3.5);request();return
+ }
+ // Keep the same point on the board under the centre of the gesture.
+ zoom=clamp(pinch.zoom*ratio,.38,2.6);
+ const k=zoom/pinch.zoom;
+ panX=clamp(a.x/w-.5-(pinch.x/w-.5-pinch.panX)*k,-1.5,1.5);
+ panY=clamp(a.y/h-.5-(pinch.y/h-.5-pinch.panY)*k,-1.5,1.5);
+ camera()
+}
+function finishTouch(e){
+ if(e.pointerType!=='touch')return false;
+ fingers.delete(e.pointerId);
+ if(!pinch)return false;
+ if(!fingers.size){pinch=null;canvas.style.cursor='grab'}
+ else if(fingers.size>=2)beginPinch();
+ return true
+}
 canvas.onpointerdown=e=>{
+ if(e.pointerType==='touch'){
+  e.preventDefault();canvas.setPointerCapture(e.pointerId);
+  fingers.set(e.pointerId,local(e));
+  if(fingers.size>=2){beginPinch();return}
+  if(pinch)return
+ }
  if(!e.isPrimary||press||orbit)return;
  e.preventDefault();
  const [x,y]=local(e);
@@ -655,6 +774,11 @@ canvas.onpointerdown=e=>{
  else beginOrbit()
 };
 canvas.onpointermove=e=>{
+ if(e.pointerType==='touch'){
+  if(!fingers.has(e.pointerId))return;
+  fingers.set(e.pointerId,local(e));
+  if(pinch){if(fingers.size>=2)zoomTouch();return}
+ }
  if(!e.isPrimary)return;
  const [x,y]=local(e);
  if(inspection){
@@ -682,7 +806,8 @@ canvas.onpointermove=e=>{
  canvas.style.cursor=p?'grab':'move'
 };
 canvas.onpointerup=e=>{
- if(!e.isPrimary)return;
+ if(finishTouch(e)||!e.isPrimary)return;
+ if(e.pointerType==='touch')unlock();
  const [x,y]=local(e);
  if(inspection){
   const d=inspection.drag;inspection.drag=null;canvas.style.cursor='grab';
@@ -712,9 +837,15 @@ function cancel(){
  if(inspection){inspection.drag=null;canvas.style.cursor='grab';return}
  orbit=press=null;release(true)
 }
-canvas.onpointercancel=cancel;
+canvas.onpointercancel=e=>{if(!finishTouch(e))cancel()};
+canvas.onlostpointercapture=e=>{
+ if(fingers.has(e.pointerId)&&!finishTouch(e))cancel()
+};
 canvas.onpointerleave=()=>{over=-1;request()};
-window.addEventListener('blur',cancel);
+window.addEventListener('blur',()=>{fingers.clear();pinch=null;cancel()});
+for(const kind of ['gesturestart','gesturechange','gestureend']){
+ canvas.addEventListener(kind,e=>e.preventDefault(),{passive:false})
+}
 canvas.addEventListener('wheel',e=>{e.preventDefault();
  if(inspection){
   inspection.zoom=clamp(inspection.zoom*exp(-clamp(e.deltaY,-90,90)*.002),.55,3.5);
@@ -907,7 +1038,7 @@ $('next').onclick=()=>{pauseGame();unlock();playMove()};
 $('exit').onclick=()=>{if(hold)seek(ply);endGame();resize()};
 new ResizeObserver(()=>{if(w!==canvas.clientWidth||h!==canvas.clientHeight)resize()}).observe(canvas);
 
-resize();render();$('loading').hidden=true;
+resize();$('loading').hidden=true;
 }
 start().catch(e=>{$('loading').textContent=e.message;console.error(e)});
 
