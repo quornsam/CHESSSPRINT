@@ -144,13 +144,39 @@ textarea:focus,#library:focus{outline:2px solid #4b7359;outline-offset:1px}
  #story .opening .lead{font-size:1.125rem}
  #story article{padding-top:20px}
 }
+#viewOptions{position:relative}
+#viewOptions>button[aria-expanded=true]{background:#e7e1d5}
+#viewMenu{position:absolute;right:0;top:calc(100% + 5px);padding:5px;background:#fffdf6;border:1px solid #d6caba;border-radius:12px;box-shadow:0 7px 22px #33241520;width:194px;font-size:14px}
+#viewMenu button,#viewMenu label{display:flex;width:100%;justify-content:space-between;align-items:center;font:inherit;min-height:43px;padding:9px 11px;border-radius:7px;cursor:pointer}
+#viewMenu label:hover{background:#e7e1d5}
+#viewMenu input{accent-color:#344f41;width:17px;height:17px;margin:0}
+#viewMenu small{color:#736554}
+#viewMenu hr{border:0;border-top:1px solid #e2d9cb;margin:3px 9px}
+#replayInfo{min-width:0;max-width:100%;line-height:1.4}
+#gameTitle,#replayInfo.inGame #info{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gameTitle{font-weight:600;font-size:14px;color:#344f41}
+#phase{font-weight:500;color:#71604c}
+#phase[data-variation=true]{color:#854519;font-weight:650}
+#playbar{flex-shrink:0}
+#playbar #returnLine{color:#344f41;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:680px){#replayInfo.inGame{text-align:center;width:100%}#viewMenu{right:-55px}}
+@media(max-width:550px){#boardControls{gap:clamp(0px,calc(10vw - 33px),10px)}#boardControls #sound{margin-left:0}}
+@media(max-width:370px){#boardControls button{padding:8px}#boardControls #open{padding-inline:10px}#playbar button{padding-inline:4px}#playbar{gap:0}#viewMenu{right:-60px}}
+@media(max-height:490px){#gameTitle{font-size:12px}#viewMenu button,#viewMenu label{min-height:35px}}
 </style>
 <header>
 <div><h1>The Cornwell Design</h1><div class="credit maker"><span>William C Cornwell, circa 1970</span><a href="#about" id="storyLink" aria-label="About the Cornwell Design" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>About<span class="longTitle"> the Cornwell Design</span></span></a></div></div>
 <nav id="boardControls" aria-label="Board controls">
 <button id="open" title="Choose a master game, opening line or your own PGN">PGN</button><button id="undo" disabled title="Undo (⌘Z or Ctrl Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M3 11h11q7 0 7 8"/></svg><span>Undo</span></button>
 <button id="flip" title="Flip board (F)" aria-label="Flip board"><svg viewBox="0 0 24 24"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg><span>Flip</span></button>
-<button id="view" title="Change angle (V) · Reframe (0) · Shift-drag to pan" aria-label="Change angle"><svg viewBox="0 0 24 24"><path d="m2 13 10-5 10 5-10 5zM2 13v3l10 5 10-5v-3M8 5a10 10 0 0 1 8 0"/></svg><span>View</span></button>
+<div id="viewOptions">
+<button id="view" title="View options" aria-label="View options" aria-expanded="false" aria-controls="viewMenu"><svg viewBox="0 0 24 24"><path d="m2 13 10-5 10 5-10 5zM2 13v3l10 5 10-5v-3M8 5a10 10 0 0 1 8 0"/></svg><span>View</span><svg style="width:11px;height:11px;margin-left:-3px" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg></button>
+<div id="viewMenu" hidden>
+<button id="angle">Change angle <small>V</small></button>
+<button id="fit">Fit board <small>0</small></button>
+<hr>
+<label>Board notation <input id="notationToggle" type="checkbox"></label>
+</div></div>
 <button id="reset" title="Return pieces to the starting position" aria-label="Reset position"><svg viewBox="0 0 24 24"><path d="M4 10a8.25 8.25 0 1 1 1 7M4 4v6h6"/></svg><span>Reset</span></button>
 <button id="sound" title="Mute sound (M)" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="on" d="M16 9q3 3 0 6M19 6q5.5 6 0 12"/><path class="off" d="m17 10 4 4m0-4-4 4"/></svg></button>
 </nav>
@@ -160,11 +186,12 @@ textarea:focus,#library:focus{outline:2px solid #4b7359;outline-offset:1px}
 </nav>
 </header>
 <main><canvas id="table" aria-label="Three-dimensional Cornwell chessboard. Drag a piece or tap to pick up and tap to put down. Pinch to zoom."></canvas><div id="loading">Setting out the pieces…</div></main>
-<footer><div id="pieceLabel" hidden></div><div id="info" role="status">Starting position</div><div id="hint"></div><div id="playbar" hidden title="Drag to rotate · Shift-drag to pan · Scroll to zoom · 0 to reframe">
+<footer><div id="pieceLabel" hidden></div><div id="replayInfo"><div id="gameTitle" hidden><span id="phase"></span><span id="gameName"></span></div><div id="info" role="status">Starting position</div></div><div id="hint"></div><div id="playbar" hidden title="Drag to rotate · Shift-drag to pan · Scroll to zoom · 0 to reframe">
 <button id="prev" aria-label="Previous move" title="Previous move"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 5l-9 7 9 7"/></svg></button>
 <button id="toggle">Play</button>
 <button id="next" aria-label="Next move" title="Next move"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 5l9 7-9 7"/></svg></button>
 <output id="progress"></output>
+<button id="returnLine" hidden title="Return to the paused position" aria-label="Return to the main line">Return</button>
 <select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option></select>
 <button id="exit" title="Keep this position and move pieces freely">Exit</button>
 </div></footer>
@@ -333,7 +360,9 @@ in vec2 uv;
 uniform int mat;
 uniform float ident,hover;
 uniform vec3 loc;
-uniform sampler2D grain,shade;
+uniform sampler2D grain,shade,letters;
+uniform vec2 labelAxis;
+uniform float labelSize,labelPixels;
 out vec4 result;
 const vec3 Y=vec3(0,1,0);
 const vec3 colors[6]=vec3[6](vec3(.46,.226,.082),vec3(.022,.025,.032),vec3(.715,.49,.258),vec3(.172,.073,.037),vec3(.373,.18,.069),vec3(.115,.042,.018));
@@ -370,6 +399,22 @@ void main(){
   ao=texture(shade,world.xz/16.+.5).r*(1.-.0035*dot(world.xz,world.xz));
  }
  vec3 c=(albedo*diff+light*spec*(1.+g*.12))*ao;
+ // The frame runs from 4.13 to 4.82 squares. Index in board space,
+ // then orient each glyph towards the current viewing side.
+ if(mat==4 && labelSize>0. && n.y>.98){
+  vec2 a=abs(world.xz);
+  bool file=a.y>a.x;
+  float k=floor((file?world.x:-world.z)+4.);
+  vec2 offset=file?vec2(world.x-(k-3.5),world.z-sign(world.z)*4.475)
+                  :vec2(world.x-sign(world.x)*4.475,world.z+(k-3.5));
+  vec2 glyph=vec2(dot(offset,labelAxis),dot(offset,vec2(-labelAxis.y,labelAxis.x)))/labelSize;
+  float idx=k+(file?0.:8.);
+  vec2 tile=vec2(mod(idx,4.),floor(idx*.25));
+  vec2 coord=(tile+.5+clamp(glyph,vec2(-.49),vec2(.49)))*.25;
+  float ink=textureLod(letters,coord,max(0.,log2(128./max(1.,labelPixels)))).a;
+  if(k>=0.&&k<8.&&max(abs(glyph.x),abs(glyph.y))<.49)
+   c=mix(c,c*.085+vec3(.014,.006,.002),ink*.80);
+ }
  c=pow(max(c,vec3(0)),vec3(.454545));
  c+=hover*(.04+.14*pow(1.-sat(dot(n,viewDir)),2.));
  result=vec4(c,ident/255.);
@@ -457,10 +502,22 @@ const wood=tex(0,true,true);
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
 const shadows=tex(1,true),colour=tex(2),depth=tex(3),fb=gl.createFramebuffer();
+// One cached atlas, with clear margins to avoid bleeding at small sizes.
+const letterTexture=tex(4,true);
+const atlas=document.createElement('canvas');atlas.width=atlas.height=512;
+const pen=atlas.getContext('2d');
+pen.fillStyle='white';pen.font='normal 93px Arial, sans-serif';pen.textAlign='center';
+Array.from('abcdefgh12345678').forEach((ch,i)=>{
+ const metrics=pen.measureText(ch);
+ const dy=(metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)/2;
+ pen.fillText(ch,64+128*(i%4),64+128*floor(i/4)+(dy||30))
+});
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
+gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
 const shadowMap=document.createElement('canvas');shadowMap.width=shadowMap.height=1024;
 const sc=shadowMap.getContext('2d');
 gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.DITHER);
-gl.useProgram(solid.p);gl.uniform1i(solid.u.grain,0);gl.uniform1i(solid.u.shade,1);
+gl.useProgram(solid.p);gl.uniform1i(solid.u.grain,0);gl.uniform1i(solid.u.letters,4);gl.uniform1i(solid.u.shade,1);
 gl.useProgram(composite.p);gl.uniform1i(composite.u.colour,2);gl.uniform1i(composite.u.dep,3);gl.uniform1i(composite.u.shade,1);
 const pieces=model.nodes.slice(1).map((n,i)=>{
  const [side,name,square]=n.name.split(' ');
@@ -488,6 +545,7 @@ function normalisePiece(){
 function inspectPiece(p){
  const resume=playing;
  if(game)pauseGame();
+ $('replayInfo').hidden=true;
  if(hold&&!hold.done){hold=null;announce()}
  inspection={p,resume};orbit=press=firstTap=null;over=-1;
  $('boardControls').hidden=info.hidden=hint.hidden=bar.hidden=true;
@@ -498,7 +556,7 @@ function inspectPiece(p){
 function leavePiece(){
  if(!inspection)return;
  const resume=inspection.resume;
- inspection=firstTap=null;
+ inspection=firstTap=null;$('replayInfo').hidden=false;
  $('boardControls').hidden=info.hidden=false;
  $('pieceControls').hidden=$('pieceLabel').hidden=true;
  announce();paintControls();last=0;camera();
@@ -604,6 +662,11 @@ function backdrop(){
  shadowsForBoard();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.useProgram(solid.p);gl.uniform1f(solid.u.hover,0);
+ const quarter=round(az/(PI/2))*(PI/2);
+ const size=notationBox.checked?clamp(21/scale,.405,.74):0;
+ gl.uniform2f(solid.u.labelAxis,cos(quarter),-sin(quarter));
+ gl.uniform1f(solid.u.labelSize,size);
+ gl.uniform1f(solid.u.labelPixels,scale*size*canvas.width/w);
  drawMesh(0,1,0,0,0,0);
  for(const p of pieces)if(p.square&&p!==hold?.p&&p!==hold?.rook)drawMesh(p.mesh,p.id,xpos(p.square),floorAt(p.square),zpos(p.square),p.angle);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);dirty=false
@@ -708,7 +771,7 @@ function sound(){
 }
 const baseTypes=pieces.map(({name,mesh,height,angle})=>({name,mesh,height,angle}));
 function snapshot(){
- past.push({pos:pieces.map(({square,mesh,name,height,angle})=>({square,mesh,name,height,angle})),status});$('undo').disabled=false
+ past.push({pos:pieces.map(({square,mesh,name,height,angle})=>({square,mesh,name,height,angle})),status});$('undo').disabled=false;if(game)paintControls()
 }
 function announce(){
  info.textContent=status;hint.textContent=defaultHint;$('undo').disabled=!past.length&&!hold;
@@ -732,7 +795,7 @@ function aim(x,y){
 function release(cancel=false){
  const m=hold;if(!m||m.mode!=='lift')return;
  let p=m.p,old=p.square,other=here(m.dest);
- if(game&&!cancel&&m.dest!==old&&other?.side!==p.side&&!(off(old)&&!m.dest))endGame();
+ 
  if(!cancel&&!m.dest&&!off(old)){
   snapshot();take(p);status=p.name+'   '+old+' → side';
   hold=press=firstTap=null;over=-1;announce();request();
@@ -834,20 +897,20 @@ function advance(dt,now){
    if(!settle){
     landPiece(-m.vy,m.x*co-m.z*si,m.landing);
     m.vy=abs(m.vy)*.105;m.mode='settle';m.tx=m.tz=0
-   }else{hold=null;dirty=true;if(m.done)m.done();else{announce();camera()}}
+   }else{hold=null;dirty=true;if(m.done)m.done();else{announce();paintControls();camera()}}
   }
  }
 }
 function undo(){
  firstTap=null;
  if(hold?.mode==='lift'){release(true);return}
- if(game){pauseGame();seek(max(0,ply-1));return}
+ if(game&&!past.length){pauseGame();seek(max(0,ply-1));return}
  const old=past.pop();if(!old)return;
- hold=press=null;pieces.forEach((p,i)=>Object.assign(p,old.pos[i]));camera();status=old.status;dirty=true;over=-1;announce();request()
+ hold=press=null;pieces.forEach((p,i)=>Object.assign(p,old.pos[i]));camera();status=old.status;dirty=true;over=-1;announce();paintControls();request()
 }
 function reset(){
  firstTap=null;
- if(game){hold=null;endGame()}
+ if(game){pauseGame();hold=null;endGame()}
  if(pieces.some(p=>p.home!==p.square))snapshot();
  pieces.forEach((p,i)=>Object.assign(p,baseTypes[i],{square:p.home}));camera();press=hold=null;status='Starting position';dirty=true;over=-1;announce();request()
 }
@@ -924,7 +987,7 @@ canvas.onpointerdown=e=>{
  }
  // Replay owns the pieces throughout a move, including the pause between plies.
  // Camera input remains independent even when the pointer is over a piece.
- if(playing||game&&hold||pan&&!hold){beginOrbit();return}
+ if(playing||hold?.done||pan&&!hold){beginOrbit();return}
  if(e.button===2&&hold){release(true);return}
  if(hold&&hold.mode!=='lift')return;
  if(hold){canvas.setPointerCapture(e.pointerId);press={x,y,second:true};aim(x,y);return}
@@ -955,7 +1018,7 @@ canvas.onpointermove=e=>{
   }
   camera();return
  }
- if(playing||game&&hold&&hold.mode!=='lift'){canvas.style.cursor='move';return}
+ if(playing||hold?.done){canvas.style.cursor='move';return}
  if(hold){
   if(press&&hypot(x-press.x,y-press.y)>4)press.moved=true;
   if(!press||press.moved||press.second)aim(x,y);return
@@ -1013,8 +1076,24 @@ canvas.addEventListener('wheel',e=>{e.preventDefault();
  const before=zoom;
  zoom=clamp(zoom*exp(-clamp(e.deltaY*(e.deltaMode===1?16:1),-90,90)*.00145),.38,2.6);
  panX=clamp(panX*zoom/before,-1.5,1.5);panY=clamp(panY*zoom/before,-1.5,1.5);camera()},{passive:false});
-$('undo').onclick=undo;$('flip').onclick=flip;$('reset').onclick=reset;$('view').onclick=changeView;$('sound').onclick=sound;
+$('undo').onclick=undo;$('flip').onclick=flip;$('reset').onclick=reset;$('sound').onclick=sound;
+const notationBox=$('notationToggle'),viewMenu=$('viewMenu'),viewButton=$('view');
+try{notationBox.checked=localStorage.getItem('cornwell.notation')==='on'}catch{}
+notationBox.onchange=()=>{
+ try{localStorage.setItem('cornwell.notation',notationBox.checked?'on':'off')}catch{}
+ dirty=true;request()
+};
+function showView(open){
+ viewMenu.hidden=!open;viewButton.setAttribute('aria-expanded',String(open))
+}
+viewButton.onclick=()=>showView(viewMenu.hidden);
+$('angle').onclick=()=>{showView(false);changeView();viewButton.focus()};
+$('fit').onclick=()=>{showView(false);reframe();viewButton.focus()};
+function dismissView(e){if(!viewMenu.hidden&&!$('viewOptions').contains(e.target))showView(false)}
+document.addEventListener('pointerdown',dismissView,true);
+document.addEventListener('focusin',dismissView);
 window.addEventListener('keydown',e=>{
+ if(!viewMenu.hidden&&e.key==='Escape'){showView(false);viewButton.focus();return}
  if(dlg.open||$('story').open)return;
  if(inspection){
   if(e.key==='Escape')leavePiece();
@@ -1138,19 +1217,38 @@ function parseGame(text){
 let game=null,ply=0,playing=false,timer=0;
 const bar=$('playbar'),dlg=$('dialog'),toggle=$('toggle'),speed=()=>Number($('speed').value);
 function paintControls(){
+ const branch=!!game&&past.length>0;
  bar.hidden=!game;hint.hidden=!!game;
+ $('gameTitle').hidden=!game;
+ $('replayInfo').classList.toggle('inGame',!!game);
  if(!game)return;
- toggle.textContent=playing?'Pause':ply===game.moves.length?'Replay':'Play';
+ const finished=ply===game.moves.length;
+ const phase=branch?'Variation':playing?'Playing':finished?'Finished':'Paused';
+ $('phase').textContent=phase+' · ';
+ $('phase').dataset.variation=String(branch);
+ $('gameName').textContent=game.title;
+ $('gameTitle').title=phase+' · '+game.title;
+ toggle.textContent=playing?'Pause':finished?'Replay':branch?'Resume':'Play';
+ toggle.title=branch?(finished?'Replay the original line':'Resume the original line'):toggle.textContent;
+ $('returnLine').hidden=!branch;$('speed').hidden=branch;
  $('progress').textContent=ply+' / '+game.moves.length;
- $('prev').disabled=ply===0&&!hold;$('next').disabled=ply===game.moves.length||!!hold;
- $('undo').disabled=!ply&&!hold
+ $('prev').disabled=!branch&&ply===0&&!hold;$('next').disabled=finished||!!hold?.done;
+ const prevText=branch?'Undo variation move':'Previous move';
+ $('prev').title=prevText;$('prev').setAttribute('aria-label',prevText);
+ $('next').title=branch?'Next move in the original line':'Next move';
+ $('undo').disabled=!branch&&!ply&&!hold
 }
-function pauseGame(){playing=false;clearTimeout(timer);paintControls()}
-function endGame(){pauseGame();game=null;paintControls();announce()}
+function pauseGame(){
+ playing=false;clearTimeout(timer);
+ // A partially animated move belongs to the score. Finish it atomically.
+ if(game&&hold?.done)seek(ply+1);
+ else paintControls()
+}
+function endGame(){game=null;paintControls();announce()}
 function seek(i){
  firstTap=null;
  if(!game)return;
- hold=null;over=-1;ply=clamp(i,0,game.moves.length);
+ past.length=0;press=hold=null;over=-1;ply=clamp(i,0,game.moves.length);
  game.frames[ply].forEach((entry,k)=>{
   const p=pieces[k];if(!entry){p.square=null;return}
   const [sq,type]=entry,original=baseTypes[k];
@@ -1160,7 +1258,7 @@ function seek(i){
  status=ply?game.moves[ply-1].label:'Game start';announce();paintControls();camera()
 }
 function playMove(){
- if(game&&hold&&!hold.done){hold=press=firstTap=null;seek(ply)}
+ if(game&&(past.length||hold&&!hold.done))seek(ply)
  if(!game||hold||ply>=game.moves.length)return;
  const step=game.moves[ply],p=pieces[step.id];
  const sx=xpos(p.square),sz=zpos(p.square),gx=xpos(step.to),gz=zpos(step.to);
@@ -1175,7 +1273,7 @@ function playMove(){
 }
 function runGame(){
  if(!game)return;
- if(hold&&!hold.done){hold=press=firstTap=null;seek(ply)}
+ if(past.length||hold&&!hold.done)seek(ply)
  over=-1;canvas.style.cursor='move';
  unlock();if(ply===game.moves.length)seek(0);
  playing=true;paintControls();if(!hold)playMove()
@@ -1274,6 +1372,13 @@ for(const [heading,items] of Object.entries(catalogue)){
  }
  picker.append(group)
 }
+function scoreTitle(text){
+ const tags={};
+ for(const [,key,value] of text.matchAll(/\[\s*(White|Black|Event|Opening)\s+"([^"]*)"\s*\]/gi)){
+  if(value.trim()&&value.trim()!=='?')tags[key.toLowerCase()]=value.trim()
+ }
+ return tags.white&&tags.black?tags.white+' v '+tags.black:tags.opening||tags.event||'Custom PGN'
+}
 let draft=scoreBox.value;
 picker.onchange=()=>{
  scoreBox.value=picker.value?scores[Number(picker.value)]:draft;
@@ -1291,12 +1396,16 @@ $('close').onclick=()=>dlg.close();
 $('start').onclick=()=>{
  let parsed;
  try{parsed=parseGame($('pgn').value)}catch(e){$('error').textContent=e.message;return}
+ parsed.title=picker.value?picker.selectedOptions[0].textContent:scoreTitle(scoreBox.value);
  pauseGame();game=parsed;past.length=0;dlg.close();seek(0);resize();runGame()
 };
 toggle.onclick=()=>playing?pauseGame():runGame();
-$('prev').onclick=()=>{pauseGame();seek(ply-1)};
+$('returnLine').onclick=()=>seek(ply);
+$('prev').onclick=()=>{if(past.length)undo();else{pauseGame();seek(ply-1)}};
 $('next').onclick=()=>{pauseGame();unlock();playMove()};
-$('exit').onclick=()=>{if(hold)seek(ply);endGame();resize()};
+$('exit').onclick=()=>{
+ pauseGame();hold=press=firstTap=null;dirty=true;endGame();camera();resize()
+};
 new ResizeObserver(()=>{if(w!==canvas.clientWidth||h!==canvas.clientHeight)resize()}).observe(canvas);
 
 resize();$('loading').hidden=true;
